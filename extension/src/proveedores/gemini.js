@@ -2,15 +2,30 @@
 /**
  * Proveedor Google Gemini (API REST con streaming por SSE).
  *
- * Si Google responde que el modelo está saturado (500/502/503/504) antes de enviar nada,
- * reintenta con espera creciente y, si sigue fallando, prueba con un modelo de respaldo.
+ * Es tolerante a fallos, porque los modelos gratuitos se saturan a menudo:
+ *  1. Si Google responde que el modelo está saturado (500/502/503/504) antes de enviar texto,
+ *     reintenta con espera creciente.
+ *  2. Si sigue fallando (o el modelo no existe, 404), prueba con el modelo de respaldo.
+ *  3. Si tampoco funciona, pregunta a Google qué modelos tiene disponibles esa API key
+ *     y prueba con los más adecuados.
  */
 
 const { leerSSE } = require("./sse");
 const { ErrorMentor, Cancelado, esCancelacion, esTransitorio, errorHttp, esperar } = require("./errores");
 
 const URL_BASE = "https://generativelanguage.googleapis.com/v1beta/models";
-const ESPERAS_MS = [1500, 4000]; // dos reintentos
+const ESPERAS_MS = [1500, 4000]; // dos reintentos por modelo
+const MODELOS_DESCUBIERTOS = 2; // cuántos modelos extra probar como mucho
+
+/** Ordena los modelos de Gemini de más a menos adecuado para el mentor. */
+function ordenarModelos(nombres) {
+  const utiles = nombres.filter(
+    (n) => /flash/.test(n) && !/(image|tts|audio|live|embedding|vision|exp|thinking|robotics|computer)/.test(n),
+  );
+  const penalizacion = (n) => (/preview/.test(n) ? 1 : 0) + (/lite/.test(n) ? 2 : 0);
+  const version = (n) => parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/) || [])[1] || 0);
+  return utiles.sort((a, b) => penalizacion(a) - penalizacion(b) || version(b) - version(a) || a.localeCompare(b));
+}
 
 class ProveedorGemini {
   constructor({
@@ -27,29 +42,71 @@ class ProveedorGemini {
     this.apiKey = apiKey;
     this.fetch = fetchImpl;
     this.esperas = esperas;
+    this.modeloUsado = modelo;
+  }
+
+  /** Modelos de Gemini que admiten generar texto con esta API key. */
+  async listarModelos(signal) {
+    let respuesta;
+    try {
+      respuesta = await this.fetch(`${URL_BASE}?pageSize=200`, { headers: { "x-goog-api-key": this.apiKey }, signal });
+    } catch (e) {
+      if (esCancelacion(e)) throw new Cancelado();
+      throw new ErrorMentor("No puedo conectar con Gemini. Comprueba tu conexión a internet.", { causa: e });
+    }
+    if (!respuesta.ok) throw await errorHttp("Gemini", respuesta, { modelo: "(lista de modelos)" });
+    const datos = await respuesta.json();
+    return (datos.models || [])
+      .filter((m) => (m.supportedGenerationMethods || []).includes("generateContent"))
+      .map((m) => String(m.name).replace(/^models\//, ""));
   }
 
   async generar({ sistema, mensajes, alTexto = () => {}, alPaso = () => {}, signal }) {
+    const cola = [this.modelo, this.modeloRespaldo].filter(Boolean);
+    const probados = new Set();
     let primerError;
-    for (const modelo of [this.modelo, this.modeloRespaldo].filter(Boolean)) {
-      if (modelo !== this.modelo) alPaso(`↪️ Gemini sigue saturado: pruebo con el modelo de respaldo ${modelo}`);
-      for (let intento = 0; ; intento++) {
-        try {
-          return await this.generarCon(modelo, { sistema, mensajes, alTexto, signal });
-        } catch (e) {
-          // Solo se reintenta si el error es pasajero y aún no se ha mostrado texto.
-          if (!esTransitorio(e) || e.textoEnviado) {
-            if (primerError && e.status === 404) throw primerError; // el respaldo no existe: error original
-            throw e;
+    let descubiertos = false;
+
+    while (cola.length) {
+      const modelo = cola.shift();
+      if (probados.has(modelo)) continue;
+      if (probados.size > 0) alPaso(`↪️ Pruebo con otro modelo de Gemini: ${modelo}`);
+      probados.add(modelo);
+      try {
+        const texto = await this.generarConReintentos(modelo, { sistema, mensajes, alTexto, alPaso, signal });
+        this.modeloUsado = modelo;
+        return texto;
+      } catch (e) {
+        // Solo se cambia de modelo si el error es pasajero o el modelo no existe, y aún no hay texto.
+        if (!(esTransitorio(e) || e.status === 404) || e.textoEnviado) throw e;
+        primerError = primerError || e;
+        if (!cola.length && !descubiertos) {
+          descubiertos = true;
+          alPaso("🔎 Pregunto a Google qué modelos de Gemini tienes disponibles…");
+          try {
+            const otros = ordenarModelos(await this.listarModelos(signal)).filter((m) => !probados.has(m));
+            cola.push(...otros.slice(0, MODELOS_DESCUBIERTOS));
+            if (!otros.length) alPaso("No hay otros modelos disponibles.");
+          } catch (err) {
+            if (err instanceof Cancelado) throw err;
+            alPaso("No he podido obtener la lista de modelos.");
           }
-          primerError = primerError || e;
-          if (intento >= this.esperas.length) break;
-          alPaso(`⏳ Gemini está saturado (${e.status}); reintento ${intento + 1}/${this.esperas.length}…`);
-          await esperar(this.esperas[intento], signal);
         }
       }
     }
     throw primerError;
+  }
+
+  async generarConReintentos(modelo, { sistema, mensajes, alTexto, alPaso, signal }) {
+    for (let intento = 0; ; intento++) {
+      try {
+        return await this.generarCon(modelo, { sistema, mensajes, alTexto, signal });
+      } catch (e) {
+        if (!esTransitorio(e) || e.textoEnviado || intento >= this.esperas.length) throw e;
+        alPaso(`⏳ ${modelo} está saturado (${e.status}); reintento ${intento + 1}/${this.esperas.length}…`);
+        await esperar(this.esperas[intento], signal);
+      }
+    }
   }
 
   async generarCon(modelo, { sistema, mensajes, alTexto, signal }) {
@@ -103,4 +160,4 @@ class ProveedorGemini {
   }
 }
 
-module.exports = { ProveedorGemini };
+module.exports = { ProveedorGemini, ordenarModelos };

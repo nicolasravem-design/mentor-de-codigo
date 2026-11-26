@@ -81,7 +81,48 @@ function activate(context) {
       motor: info.etiqueta || config.proveedor,
       modelo: modeloDe(config),
       configurado: configurado || Boolean(proveedorDePrueba),
+      version: context.extension.packageJSON.version,
     });
+  }
+
+  /** Comprueba paso a paso que el motor de IA responde y explica qué falla. */
+  async function probarConexion() {
+    const id = `r${++contadorRespuestas}`;
+    await panel.mostrar();
+    panel.publicar({ tipo: "inicio", id, accion: "diagnostico" });
+    const paso = (texto) => panel.publicar({ tipo: "paso", id, texto });
+    const config = leerConfiguracion();
+    const lineas = [`**Versión del Mentor:** ${context.extension.packageJSON.version}`, `**Motor:** ${PROVEEDORES[config.proveedor].etiqueta} · modelo \`${modeloDe(config)}\``];
+    try {
+      const proveedor = proveedorDePrueba || (await crearProveedor(config, (p) => context.secrets.get(CLAVE_SECRETA(p))));
+      lineas.push("✅ La API key está configurada.");
+      if (typeof proveedor.listarModelos === "function") {
+        paso("🔎 Pido a Google la lista de modelos…");
+        const modelos = await proveedor.listarModelos();
+        lineas.push(`✅ La API key es válida: tienes ${modelos.length} modelos disponibles.`);
+        const flash = modelos.filter((m) => /flash/.test(m)).slice(0, 8);
+        if (flash.length) lineas.push(`Modelos Flash disponibles: ${flash.map((m) => `\`${m}\``).join(", ")}`);
+      }
+      paso("💬 Envío un mensaje de prueba…");
+      const inicio = Date.now();
+      const texto = await proveedor.generar({
+        sistema: "Eres una prueba de conexión. Responde únicamente con la palabra: OK",
+        mensajes: [{ rol: "usuario", texto: "¿Me oyes?" }],
+        alPaso: paso,
+      });
+      const usado = proveedor.modeloUsado || proveedor.modelo;
+      lineas.push(`✅ **El motor responde** (${((Date.now() - inicio) / 1000).toFixed(1)} s, modelo \`${usado}\`): «${texto.trim().slice(0, 40)}»`);
+      if (usado !== proveedor.modelo) {
+        lineas.push(`💡 Tu modelo configurado no respondía y ha funcionado \`${usado}\`. Puedes ponerlo en el ajuste **mentor.gemini.modelo**.`);
+      }
+      lineas.push("\nTodo correcto: ya puedes usar el mentor.");
+      panel.publicar({ tipo: "fragmento", id, texto: lineas.join("\n\n") });
+      panel.publicar({ tipo: "fin", id });
+    } catch (e) {
+      panel.publicar({ tipo: "fragmento", id, texto: lineas.join("\n\n") });
+      const mensaje = e instanceof ErrorMentor ? e.message : `Error inesperado: ${e.message}`;
+      panel.publicar({ tipo: "fin", id, error: `❌ ${mensaje}`, configurar: Boolean(e.accionConfigurar) });
+    }
   }
 
   function enviarContexto() {
@@ -145,6 +186,9 @@ function activate(context) {
         break;
       case "configurar":
         await vscode.commands.executeCommand("mentor.configurar");
+        break;
+      case "probarConexion":
+        await probarConexion();
         break;
       case "nuevaConversacion":
         agente.nuevaConversacion();
@@ -224,6 +268,7 @@ function activate(context) {
   context.subscriptions.push(
     vscode.commands.registerCommand("mentor.abrirPanel", () => panel.mostrar()),
     vscode.commands.registerCommand("mentor.configurar", configurar),
+    vscode.commands.registerCommand("mentor.probarConexion", probarConexion),
     vscode.commands.registerCommand("mentor.nuevaConversacion", () => {
       agente.nuevaConversacion();
       panel.publicar({ tipo: "limpiar" });
@@ -283,6 +328,7 @@ function activate(context) {
   return {
     agente,
     ejecutarAccion,
+    probarConexion,
     usarProveedor(proveedor) {
       proveedorDePrueba = proveedor;
     },

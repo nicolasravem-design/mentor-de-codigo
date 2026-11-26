@@ -95,6 +95,7 @@ class PanelMentor {
   <form class="entrada" id="formulario">
     <textarea id="pregunta" rows="2" placeholder="Pregúntame algo sobre tu código… (Enter para enviar)"></textarea>
     <div class="botones-entrada">
+      <span class="version" id="version"></span>
       <button type="button" class="secundario oculto" id="detener">■ Detener</button>
       <button type="submit" class="primario" id="enviar">Enviar</button>
     </div>

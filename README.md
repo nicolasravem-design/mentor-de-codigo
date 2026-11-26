@@ -1,185 +1,164 @@
 # 🎓 Mentor de Código IA
 
-**Un agente de IA con 7 skills que acompaña al estudiante mientras programa:** revisa su código,
-detecta errores y vulnerabilidades al momento, le explica los conceptos y le orienta sobre cómo
-seguir, sin hacerle el trabajo.
+**Un profesor de programación con inteligencia artificial que vive dentro de tu editor de código.**
 
 Proyecto final de la materia **Inteligencia Artificial en la Formación Profesional**.
 
+[![Descargar](https://img.shields.io/github/v/release/nicolasravem-design/mentor-de-codigo-ia?label=descargar&color=2ea44f)](https://github.com/nicolasravem-design/mentor-de-codigo-ia/releases/latest)
 [![Tests](https://github.com/nicolasravem-design/mentor-de-codigo-ia/actions/workflows/ci.yml/badge.svg)](https://github.com/nicolasravem-design/mentor-de-codigo-ia/actions/workflows/ci.yml)
-[![Descargar](https://img.shields.io/github/v/release/nicolasravem-design/mentor-de-codigo-ia?label=descargar%20.vsix)](https://github.com/nicolasravem-design/mentor-de-codigo-ia/releases/latest)
-![VS Code](https://img.shields.io/badge/VS%20Code-extensión-007ACC)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-green)
 
-<img src="docs/img/panel-mentor.jpg" alt="Panel del Mentor de Código en VS Code respondiendo a «¿Cómo sigo?» con el siguiente paso, una pista y una hoja de ruta" width="800">
-
-*El panel del mentor en VS Code respondiendo a «¿Cómo sigo?» (respuesta de ejemplo).*
+<img src="docs/img/panel-mentor.jpg" alt="El panel del Mentor de Código dentro de VS Code respondiendo a «¿Cómo sigo?» con el siguiente paso, una pista y una hoja de ruta" width="800">
 
 ---
 
-## 💡 La idea
+## ¿Qué es?
 
-Un revisor de código normal te dice *qué* está mal. **Mentor de Código** está pensado para
-aprender: vive dentro del editor, ve lo que estás escribiendo y actúa como un profesor que se
-para junto a tu mesa. Te avisa de los problemas, te explica **por qué** ocurren, te propone
-**ejercicios** y, cuando te atascas, te da **el siguiente paso con una pista**, no la solución.
+Cuando aprendes a programar y te atascas, levantas la mano y esperas a que el profesor pueda
+atenderte. Si en vez de eso le pides la práctica a una IA como ChatGPT, te la hace… pero no
+aprendes.
 
-| Problema en la formación profesional | Cómo lo aborda el mentor |
+**Mentor de Código** está en medio: es como tener **un profesor particular sentado a tu lado**
+mientras escribes. Mira lo que estás haciendo, te avisa cuando algo está mal, te explica por qué
+y, cuando te atascas, **te da una pista en lugar de la solución**, para que aprendas haciéndolo tú.
+
+Funciona dentro de **Visual Studio Code** (VS Code), el programa gratuito que usan la mayoría de
+estudiantes para escribir código.
+
+## ¿Qué hace?
+
+- 🔴 **Te avisa mientras escribes.** Subraya los errores peligrosos, como hace el corrector
+  ortográfico de Word con las faltas. Funciona sin internet.
+- 🧭 **Te dice cómo seguir.** Si no sabes qué hacer, pulsas **«¿Cómo sigo?»** y te da el
+  siguiente paso con una pista.
+- 💡 **Te explica el código.** Seleccionas un trozo que no entiendes y te lo explica con
+  ejemplos de la vida real.
+- 🔍 **Revisa tu trabajo.** Busca errores y problemas de seguridad y te propone mejoras.
+- 📝 **Te pone nota.** Con una tabla de criterios pública, para que sepas exactamente qué mejorar.
+- 💬 **Responde a tus preguntas** en un chat, recordando lo que ya habéis hablado.
+
+---
+
+## 🚀 Cómo instalarlo (10 minutos, gratis)
+
+Solo necesitas **VS Code** ([descárgalo aquí](https://code.visualstudio.com/) si no lo tienes)
+y una **cuenta de Google**.
+
+### Paso 1 · Descarga el mentor
+
+Entra en la [**página de descargas**](https://github.com/nicolasravem-design/mentor-de-codigo-ia/releases/latest)
+y, en el apartado **Assets**, pulsa el archivo que termina en **`.vsix`**.
+
+### Paso 2 · Instálalo en VS Code
+
+1. Abre VS Code.
+2. En la barra de la izquierda, pulsa el icono de **Extensiones** (los cuatro cuadraditos) o `Ctrl+Shift+X`.
+3. Arriba del todo, pulsa los **tres puntos `⋯`** → **Instalar desde VSIX…** (*Install from VSIX…*).
+4. Elige el archivo `.vsix` que has descargado.
+5. **Cierra VS Code del todo y vuelve a abrirlo.**
+
+Verás un icono nuevo con forma de **birrete de graduación 🎓** en la barra de la izquierda.
+
+### Paso 3 · Consigue tu clave gratuita de Gemini
+
+La «inteligencia» del mentor la pone un modelo de IA. El más fácil y gratuito es **Gemini**, de Google:
+
+1. Entra en [**aistudio.google.com/apikey**](https://aistudio.google.com/apikey) con tu cuenta de Google.
+2. Pulsa **Create API key** (Crear clave) y **cópiala**. Es un texto largo de letras y números.
+
+> 🔐 Esta clave es personal: no la compartas ni la subas a internet.
+
+### Paso 4 · Conecta el mentor con la clave
+
+1. En VS Code, pulsa el **birrete 🎓**: se abre el panel del mentor.
+2. Pulsa **Configurar** → elige **Google Gemini** → **pega tu clave** → Enter.
+3. Comprueba que funciona: arriba del panel, pasa el ratón por los iconos y pulsa el de
+   **Probar la conexión con la IA** (una línea de pulso). Si sale **«Todo correcto»**, ya está listo.
+
+---
+
+## ▶️ Cómo se usa
+
+Abre cualquier archivo de código y usa los botones del panel:
+
+| Botón | Cuándo usarlo | Atajo |
+|---|---|---|
+| 🧭 **¿Cómo sigo?** | Te has atascado y no sabes qué hacer ahora | `Ctrl+Alt+M` |
+| 💡 **Explicar** | No entiendes un trozo de código (selecciónalo antes) | `Ctrl+Alt+E` |
+| 🔍 **Revisar todo** | Has terminado y quieres una revisión completa con nota | `Ctrl+Alt+R` |
+| 🐞 **Bugs** | El programa no hace lo que debería | |
+| 🔒 **Seguridad** | Quieres saber si alguien podría atacar tu programa | |
+| ✨ **Mejorar** | Funciona, pero quieres que quede más claro | |
+| 🧪 **Tests** | Quieres comprobar automáticamente que funciona | |
+| 📝 **Nota** | Quieres saber qué nota sacarías | |
+
+**¿Ves algo subrayado en el código?** Pon el cursor encima, pulsa la **bombilla 💡** que aparece
+y elige **«🎓 Mentor: explícame este problema»**.
+
+Para practicar, en [`ejemplos/clase/`](ejemplos/clase) hay seis programas cortos con errores
+puestos a propósito.
+
+---
+
+## 🆘 Si algo no funciona
+
+| Qué ves | Qué hacer |
 |---|---|
-| El docente no puede atender a todos a la vez cuando se atascan | **🧭 ¿Cómo sigo?** orienta al momento según lo que estás escribiendo |
-| Las correcciones llegan tarde y dicen *qué* falla, pero no enseñan | Análisis **en vivo** y cada error convertido en una lección con ejercicio |
-| La IA puede hacer la práctica por el estudiante | **Modo tutor**: pistas y preguntas en lugar de soluciones completas |
-| La seguridad y los tests casi no se trabajan | Escáner OWASP en vivo y generación de tests en cada revisión |
-| Las notas a veces parecen arbitrarias | Rúbrica pública de 5 criterios con el cálculo visible |
-| No todo el mundo puede pagar una IA | Motor a elegir: **Gemini** (nivel gratuito), **Ollama** (local y gratis) o **Claude** |
+| No aparece el birrete 🎓 | Cierra VS Code del todo y vuelve a abrirlo. |
+| Abajo del panel pone una versión antigua | Cierra todas las ventanas de VS Code y vuelve a abrirlo. |
+| «Gemini no está disponible (503)» | Google tiene el servicio saturado. El mentor ya reintenta solo y prueba otros modelos; si sigue fallando, espera unos minutos. |
+| «Has alcanzado el límite de uso» | El plan gratuito tiene un máximo de preguntas por minuto y por día. Espera un poco. |
+| «La API key no es válida» | Vuelve a copiar la clave desde Google AI Studio y pulsa **Configurar**. |
+| No sabes qué falla | Pulsa **Probar conexión** (el icono de pulso de arriba del panel, o el botón 🩺 que sale junto a los errores): te dice paso a paso qué funciona y qué no. |
 
-## 🚀 Instalación (extensión de VS Code)
+---
 
-Solo necesitas [VS Code](https://code.visualstudio.com/). No hace falta Claude Code ni saber nada de IA.
+## 🧠 ¿Cómo funciona por dentro? (explicado fácil)
 
-1. Descarga el archivo **`.vsix`** de la [última versión publicada](https://github.com/nicolasravem-design/mentor-de-codigo-ia/releases/latest).
-2. En VS Code: vista **Extensiones** (`Ctrl+Shift+X`) → menú **⋯** → **Instalar desde VSIX…** y elige el archivo.
-   O desde una terminal:
-   ```bash
-   code --install-extension mentor-de-codigo-2.0.1.vsix
-   ```
-3. Abre el panel **Mentor de Código** (icono del birrete 🎓 en la barra lateral), pulsa **Configurar** y elige el motor:
+El mentor es un **agente de IA**. Un agente no se limita a contestar como un chat: **observa,
+decide y actúa**, como lo haría un profesor de verdad. Cada vez que le pides ayuda sigue cinco pasos:
 
-| Motor | Coste | Qué necesitas |
-|---|---|---|
-| **Google Gemini** | Nivel gratuito con límites de uso | Una API key de [Google AI Studio](https://aistudio.google.com/apikey) |
-| **Ollama** | Gratis, privado y sin internet | [Ollama](https://ollama.com/download) y un modelo: `ollama pull qwen2.5-coder:7b` |
-| **Anthropic Claude** | De pago, la mejor calidad | Una API key de [la consola de Claude](https://platform.claude.com/settings/keys) |
+1. 👀 **Observa** qué estás haciendo: qué archivo tienes abierto, dónde está el cursor y qué has escrito hace un momento.
+2. 🤔 **Decide** qué tipo de ayuda necesitas y elige al «especialista» adecuado.
+3. 🔧 **Usa sus herramientas**: un detector de problemas de seguridad y un medidor de calidad del código.
+4. ✍️ **Prepara la respuesta** con la ayuda de un modelo de IA (Gemini, Claude u Ollama).
+5. 🧠 **Recuerda** la conversación, por si le haces otra pregunta.
 
-La API key se guarda **cifrada** en el almacén de secretos de VS Code, nunca en el proyecto.
+Los **especialistas** se llaman **skills** (habilidades). Son siete fichas de instrucciones, como
+las que tendría un profesor experto en cada tema:
 
-## ▶️ Uso mientras programas
+| Skill | Es como… |
+|---|---|
+| 🐞 Detectar bugs | Un revisor que busca por qué el programa no hace lo que debe |
+| 🔒 Auditar seguridad | Un experto en seguridad que busca puertas abiertas a los atacantes |
+| ✨ Buenas prácticas | Un editor de textos que te ayuda a escribir más claro |
+| 🧪 Generar tests | Alguien que prepara pruebas automáticas para comprobar que todo funciona |
+| 💡 Explicar y enseñar | El profesor que explica con ejemplos y te pone ejercicios |
+| 📝 Evaluar con rúbrica | El que corrige con una tabla de criterios y te dice qué mejorar |
+| 🧭 Orientar el siguiente paso | El que, cuando te atascas, te da una pista para seguir |
 
-| Acción | Cómo | Qué hace |
-|---|---|---|
-| 🧭 **¿Cómo sigo?** | Botón o `Ctrl+Alt+M` | Mira el cursor, lo último que has escrito y lo que falta; te da el siguiente paso con una pista |
-| 💡 **Explicar** | Selecciona código y `Ctrl+Alt+E` | Explicación adaptada a tu nivel y una pregunta para comprobar que lo has entendido |
-| 🔍 **Revisar todo** | Botón o `Ctrl+Alt+R` | Revisión completa con las 7 skills y nota con rúbrica |
-| 🐞 🔒 ✨ 🧪 📝 | Botones del panel | Bugs, seguridad, buenas prácticas, tests y nota, por separado |
-| **Subrayados** | Automático al escribir | Contraseñas en el código, inyección SQL, `eval`, XSS, funciones largas o muy anidadas… **sin IA** |
-| **Bombilla 💡** | Sobre cualquier subrayado | «🎓 Mentor: explícame este problema» (también con los errores de Python o JavaScript) |
-| **Chat** | Escribe en el panel | Preguntas libres; recuerda la conversación para las de seguimiento |
-| **Menú contextual** | Clic derecho → Mentor de Código | Todas las acciones |
+Más detalle en el [guion de la exposición](docs/guia-de-presentacion.md) y, para la parte
+técnica, en [detalles técnicos](docs/detalles-tecnicos.md).
 
-Los bloques de código de las respuestas tienen botones para **copiar**, **insertar en el
-editor** o **abrir en un archivo nuevo** (útil para los tests generados).
+---
 
-## 🧠 Arquitectura: 1 agente + 7 skills
+## ⚖️ Uso responsable de la IA
 
-```mermaid
-flowchart TD
-    E[👩‍🎓 Estudiante escribiendo en VS Code] -->|cursor, selección, ediciones, errores| P
-    subgraph Agente[🤖 Agente Mentor de Código]
-      P[1 · Percibir<br/>contexto del editor] --> D[2 · Decidir<br/>router: qué skills]
-      D --> H[3 · Actuar<br/>herramientas locales]
-      H --> R[4 · Razonar<br/>modelo de IA + instrucciones de las skills]
-      R --> M[5 · Recordar<br/>historial de la conversación]
-    end
-    H -.-> T1[[Escáner de seguridad<br/>14 reglas OWASP]]
-    H -.-> T2[[Métricas de calidad]]
-    R <--> IA{{Gemini · Claude · Ollama}}
-    S[(7 skills<br/>SKILL.md)] --> R
-    M --> PN[Panel: respuesta en streaming<br/>+ traza de cada paso]
-    E -->|al escribir, sin IA| LV[Análisis en vivo:<br/>subrayados + bombilla]
-```
+- **Enseña, no hace la tarea.** Por defecto da pistas, no soluciones completas (*modo tutor*).
+- **Es transparente.** El panel muestra qué está haciendo en cada paso.
+- **Puede ser gratis.** Con Gemini (plan gratuito) o con Ollama (en tu ordenador, sin internet).
+- **Cuida tu privacidad.** Los subrayados se calculan en tu ordenador. Al preguntarle algo, el
+  archivo abierto se envía a la IA que hayas elegido, así que no lo uses con datos personales
+  reales. Tu clave se guarda cifrada.
+- **El profesor tiene la última palabra.** La nota es orientativa.
 
-| # | Skill | Qué hace |
-|---|-------|----------|
-| 1 | [`detectar-bugs`](plugins/mentor-de-codigo/skills/detectar-bugs/SKILL.md) | Errores de lógica con una lista de 10 categorías; cada uno con la entrada que lo provoca |
-| 2 | [`auditar-seguridad`](plugins/mentor-de-codigo/skills/auditar-seguridad/SKILL.md) | Vulnerabilidades del OWASP Top 10 ([reglas compartidas](plugins/mentor-de-codigo/skills/auditar-seguridad/reglas.json) por Python y JavaScript) |
-| 3 | [`buenas-practicas`](plugins/mentor-de-codigo/skills/buenas-practicas/SKILL.md) | Complejidad, anidación, nombres; 3 refactorizaciones con el antes y el después |
-| 4 | [`generar-tests`](plugins/mentor-de-codigo/skills/generar-tests/SKILL.md) | Tests unitarios y un test por bug, que falla hasta que se corrige |
-| 5 | [`explicar-y-ensenar`](plugins/mentor-de-codigo/skills/explicar-y-ensenar/SKILL.md) | Cada error convertido en lección: concepto, analogía, ejercicio y autoevaluación |
-| 6 | [`evaluar-con-rubrica`](plugins/mentor-de-codigo/skills/evaluar-con-rubrica/SKILL.md) | Nota de 0 a 10 con [rúbrica](plugins/mentor-de-codigo/skills/evaluar-con-rubrica/rubrica.md) ponderada y plan de mejora |
-| 7 | [`orientar-siguiente-paso`](plugins/mentor-de-codigo/skills/orientar-siguiente-paso/SKILL.md) | **Nueva:** según lo que estás escribiendo, el siguiente paso con una pista |
+---
 
-**Una sola fuente de verdad:** las skills están escritas una vez, como archivos `SKILL.md`, en
-[`plugins/mentor-de-codigo/skills/`](plugins/mentor-de-codigo/skills). La extensión de VS Code
-las empaqueta tal cual (un test comprueba que no se desincronizan), y el plugin de Claude Code
-usa las mismas. Para adaptar el mentor a otra asignatura basta con editar esos archivos de texto.
+## 📚 Más información
 
-## 🧩 Alternativa: plugin de Claude Code
-
-Si usas [Claude Code](https://claude.com/claude-code), el mismo agente con sus 7 skills se
-instala como plugin. Escribe cada línea en un mensaje distinto:
-
-```text
-/plugin marketplace add nicolasravem-design/mentor-de-codigo-ia
-```
-```text
-/plugin install mentor-de-codigo@mentor-de-codigo-ia
-```
-
-Después: `/mentor-de-codigo:revisar ejemplos/tienda.py` o, en lenguaje natural, «¿cómo sigo con esta función?».
-
-## 📁 Estructura
-
-```
-.
-├── extension/                          # ← extensión de VS Code
-│   ├── extension.js                    # conecta editor, agente y panel
-│   ├── src/agente.js                   # el agente: percibir → decidir → actuar → razonar → recordar
-│   ├── src/router.js                   # qué skills necesita cada petición
-│   ├── src/prompts.js                  # instrucciones a partir de las skills + contexto del editor
-│   ├── src/contexto.js                 # cursor, selección, ediciones recientes, errores
-│   ├── src/diagnosticos.js             # análisis en vivo + bombilla
-│   ├── src/analisis/                   # escáner de seguridad y métricas (sin IA)
-│   ├── src/proveedores/                # Gemini, Claude (SDK oficial) y Ollama
-│   ├── media/                          # panel lateral (HTML/CSS/JS, Markdown seguro)
-│   ├── recursos/                       # copia empaquetada del agente y las skills
-│   └── test/                           # 35 tests unitarios + 9 de integración en VS Code real
-├── plugins/mentor-de-codigo/           # plugin de Claude Code y FUENTE de las skills
-│   ├── agents/mentor-de-codigo.md
-│   ├── commands/revisar.md
-│   └── skills/ (7 skills)
-├── ejemplos/                           # código con errores para la demo + informe de ejemplo
-├── tests/                              # tests de Python (scripts de las skills y estructura)
-└── docs/guia-de-presentacion.md
-```
-
-## ✅ Tests
-
-| Qué | Comando | Tests |
-|---|---|---|
-| Scripts de Python y estructura del plugin | `python -m unittest discover -s tests` | 34 |
-| Extensión: agente, router, prompts, proveedores, análisis, Markdown | `cd extension && npm test` | 35 |
-| Extensión dentro de un VS Code real | `cd extension && npm run test:vscode` | 9 |
-
-Entre otras cosas, comprueban que el escáner de JavaScript da **exactamente** los mismos
-hallazgos que el de Python, que la respuesta de la IA no puede inyectar HTML en el panel y
-que, en un VS Code real, los subrayados aparecen al escribir y el agente recibe el contexto
-del editor. Todo se ejecuta en GitHub Actions en cada push, que además genera el `.vsix`.
-
-## 🛠️ Desarrollo
-
-```bash
-cd extension
-npm install
-npm run sincronizar-skills   # copia las skills del plugin a recursos/
-npm test                     # tests unitarios
-npm run empaquetar           # genera dist/mentor-de-codigo-<versión>.vsix
-```
-
-Para probarla sin empaquetar, abre la carpeta `extension/` en VS Code y pulsa `F5`.
-
-## ⚖️ Uso responsable de la IA en la formación
-
-- **El mentor enseña, no hace la práctica.** Con el modo tutor (activado por defecto) da pistas,
-  preguntas y fragmentos pequeños; la solución completa solo si el estudiante la pide.
-- **Transparencia.** El panel muestra cada paso del agente (qué skills usa, qué han encontrado
-  las herramientas, a qué modelo consulta) y las instrucciones son archivos de texto que
-  cualquiera puede leer.
-- **El docente tiene la última palabra.** La nota es orientativa y la rúbrica es pública.
-- **Los escáneres se equivocan.** Los subrayados son avisos; el mentor verifica cada uno.
-- **Privacidad.** El análisis en vivo no sale del ordenador. Las peticiones al mentor envían el
-  archivo abierto al motor elegido; con Ollama no sale nada del equipo. Las API keys se
-  guardan cifradas.
-- **Acceso.** Con Gemini (nivel gratuito) u Ollama (local) se puede usar sin pagar.
+- [Guion para presentar el proyecto](docs/guia-de-presentacion.md), explicado para todos los públicos
+- [Ejemplos para practicar](ejemplos/clase), con sus soluciones
+- [Detalles técnicos](docs/detalles-tecnicos.md): arquitectura, tests, desarrollo y versión para Claude Code
 
 ## 👤 Autor
 

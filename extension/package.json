@@ -2,7 +2,7 @@
   "name": "mentor-de-codigo",
   "displayName": "Mentor de Código IA",
   "description": "Un agente de IA que te acompaña mientras programas: revisa tu código, detecta errores y vulnerabilidades en vivo, te explica los conceptos y te orienta sobre cómo seguir.",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "publisher": "nicolasravem-design",
   "license": "MIT",
   "repository": {
@@ -44,6 +44,7 @@
       { "command": "mentor.ponerNota", "title": "Evaluar con rúbrica", "category": "Mentor" },
       { "command": "mentor.explicarProblema", "title": "Explicar este problema", "category": "Mentor" },
       { "command": "mentor.configurar", "title": "Elegir el motor de IA y la API key", "category": "Mentor" },
+      { "command": "mentor.probarConexion", "title": "Probar la conexión con la IA", "category": "Mentor", "icon": "$(pulse)" },
       { "command": "mentor.nuevaConversacion", "title": "Nueva conversación", "category": "Mentor", "icon": "$(clear-all)" }
     ],
     "submenus": [
@@ -64,7 +65,8 @@
         { "command": "mentor.ponerNota", "group": "3@2" }
       ],
       "view/title": [
-        { "command": "mentor.nuevaConversacion", "when": "view == mentor.panel", "group": "navigation" }
+        { "command": "mentor.probarConexion", "when": "view == mentor.panel", "group": "navigation@1" },
+        { "command": "mentor.nuevaConversacion", "when": "view == mentor.panel", "group": "navigation@2" }
       ],
       "commandPalette": [
         { "command": "mentor.explicarProblema", "when": "false" }

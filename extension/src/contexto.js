@@ -4,7 +4,18 @@
  * Es la «percepción» del agente.
  */
 
+const path = require("path");
 const vscode = require("vscode");
+
+/**
+ * Ruta para mostrar y enviar a la IA: relativa a la carpeta abierta o, si el archivo está fuera
+ * de ella, solo su nombre (así no se envía la ruta completa, que incluye el usuario del equipo).
+ */
+function rutaVisible(doc) {
+  if (doc.isUntitled) return doc.fileName;
+  const relativa = vscode.workspace.asRelativePath(doc.uri, false);
+  return path.isAbsolute(relativa) ? path.basename(relativa) : relativa;
+}
 
 const IGNORAR = "**/{node_modules,.git,venv,.venv,env,dist,build,out,__pycache__,.pytest_cache,coverage,.vscode-test}/**";
 const FUENTE_MENTOR = "Mentor de Código";
@@ -99,7 +110,7 @@ async function recopilarContexto(editor, registro, extra = {}) {
 
   return {
     archivo: {
-      ruta: doc.isUntitled ? doc.fileName : vscode.workspace.asRelativePath(doc.uri),
+      ruta: rutaVisible(doc),
       lenguaje: doc.languageId,
       texto: doc.getText(),
       sinGuardar: doc.isDirty,
@@ -119,9 +130,8 @@ function resumenContexto(editor) {
   if (!editor) return null;
   const doc = editor.document;
   const sel = editor.selection;
-  const nombre = doc.isUntitled ? doc.fileName : vscode.workspace.asRelativePath(doc.uri);
   return {
-    archivo: nombre,
+    archivo: rutaVisible(doc),
     lenguaje: doc.languageId,
     linea: sel.active.line + 1,
     lineasSeleccionadas: sel.isEmpty ? 0 : sel.end.line - sel.start.line + 1,

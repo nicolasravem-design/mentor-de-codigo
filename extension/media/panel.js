@@ -21,6 +21,7 @@
     nota: "📝 Evaluación",
     explicarProblema: "🎓 Problema",
     conversacion: "💬 Pregunta",
+    diagnostico: "🩺 Prueba de conexión",
   };
 
   // Estado persistente (sobrevive a recargas de la webview).
@@ -103,22 +104,28 @@
         r.texto = m.texto;
         pintar(r);
         decorarCodigo(r.elemento, m.lenguaje);
-        if (m.error) mostrarError(r, m.error, false);
+        if (m.error) mostrarError(r, m.error, false, false);
       }
     }
   }
 
-  function mostrarError(r, texto, configurar) {
+  function mostrarError(r, texto, configurar, conBotones = true) {
     const caja = document.createElement("div");
     caja.className = "error";
     caja.textContent = texto;
-    if (configurar) {
-      const b = document.createElement("button");
-      b.className = "primario";
-      b.textContent = "Configurar";
-      b.addEventListener("click", () => vscode.postMessage({ tipo: "configurar" }));
-      caja.appendChild(document.createElement("br"));
-      caja.appendChild(b);
+    if (conBotones) {
+      const botones = document.createElement("div");
+      botones.className = "botones-error";
+      const boton = (etiqueta, tipo, clase) => {
+        const b = document.createElement("button");
+        b.className = clase;
+        b.textContent = etiqueta;
+        b.addEventListener("click", () => vscode.postMessage({ tipo }));
+        botones.appendChild(b);
+      };
+      if (configurar) boton("Configurar", "configurar", "primario");
+      if (r.accion !== "diagnostico") boton("🩺 Probar conexión", "probarConexion", configurar ? "secundario" : "primario");
+      if (botones.children.length) caja.appendChild(botones);
     }
     r.elemento.appendChild(caja);
     const pensando = r.elemento.querySelector(".pensando");
@@ -130,6 +137,7 @@
       case "estado":
         $("nombre-motor").textContent = m.modelo ? `${m.motor} · ${m.modelo}` : m.motor;
         $("aviso-config").classList.toggle("oculto", m.configurado);
+        if (m.version) $("version").textContent = `Mentor de Código v${m.version}`;
         break;
       case "contexto": {
         const c = m.contexto;
@@ -180,7 +188,7 @@
         pintar(r);
         decorarCodigo(r.elemento, m.lenguaje);
         if (m.error) mostrarError(r, m.error, m.configurar);
-        else if (m.aviso) mostrarError(r, m.aviso, false);
+        else if (m.aviso) mostrarError(r, m.aviso, false, false);
         else if (!r.texto.trim()) mostrarError(r, "La IA no ha devuelto ninguna respuesta. Inténtalo de nuevo.", false);
         estado.mensajes.push({ tipo: "mentor", accion: r.accion, texto: r.texto, error: m.error || m.aviso, lenguaje: m.lenguaje });
         guardar();

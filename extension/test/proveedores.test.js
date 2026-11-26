@@ -82,7 +82,7 @@ test("Gemini: tras agotar los reintentos usa el modelo de respaldo", async () =>
   const p = new ProveedorGemini({ apiKey: "x", fetchImpl, esperas: [1, 1] });
   assert.equal(await p.generar({ sistema: "", mensajes: MENSAJES, alPaso: (t) => pasos.push(t) }), "respaldo");
   assert.deepEqual(modelos, ["gemini-flash-latest", "gemini-flash-latest", "gemini-flash-latest", "gemini-flash-lite-latest"]);
-  assert.ok(pasos.some((t) => /modelo de respaldo gemini-flash-lite-latest/.test(t)));
+  assert.ok(pasos.some((t) => /otro modelo de Gemini: gemini-flash-lite-latest/.test(t)));
 });
 
 test("Gemini: si todo falla, explica el 503; si el respaldo no existe, da el error original", async () => {
@@ -106,6 +106,55 @@ test("Gemini: si todo falla, explica el 503; si el respaldo no existe, da el err
   });
   await assert.rejects(cuota.generar({ sistema: "", mensajes: MENSAJES }), /límite de uso/);
   assert.equal(llamadas, 1);
+});
+
+const listaModelos = (nombres) =>
+  respuesta([], {
+    json: {
+      models: nombres.map((n) => ({
+        name: `models/${n}`,
+        supportedGenerationMethods: n.includes("embedding") ? ["embedContent"] : ["generateContent"],
+      })),
+    },
+  });
+
+test("Gemini: si fallan el modelo y el respaldo, pregunta qué modelos hay y usa otro", async () => {
+  const pedidos = [];
+  const fetchImpl = async (url) => {
+    if (url.includes("?pageSize")) {
+      return listaModelos(["gemini-4.1-flash", "gemini-4.0-flash", "text-embedding-005", "gemini-4.1-flash-image"]);
+    }
+    const modelo = url.match(/models\/([^:]+):/)[1];
+    pedidos.push(modelo);
+    if (modelo === "gemini-flash-latest") return saturado();
+    if (modelo === "gemini-flash-lite-latest") return respuesta([], { status: 404, json: { error: { message: "not found" } } });
+    return respuesta([eventoGemini(`respuesta de ${modelo}`)]);
+  };
+  const pasos = [];
+  const p = new ProveedorGemini({ apiKey: "x", fetchImpl, esperas: [1] });
+  const total = await p.generar({ sistema: "", mensajes: MENSAJES, alPaso: (t) => pasos.push(t) });
+  assert.equal(total, "respuesta de gemini-4.1-flash");
+  assert.deepEqual(pedidos, ["gemini-flash-latest", "gemini-flash-latest", "gemini-flash-lite-latest", "gemini-4.1-flash"]);
+  assert.equal(p.modeloUsado, "gemini-4.1-flash");
+  assert.ok(pasos.some((t) => /qué modelos de Gemini tienes/.test(t)));
+});
+
+test("Gemini: ordena los modelos descubiertos del más al menos adecuado", () => {
+  const { ordenarModelos } = require("../src/proveedores/gemini");
+  assert.deepEqual(
+    ordenarModelos(["gemini-3.5-flash-lite", "gemini-4.0-flash-preview", "gemini-4.0-flash", "gemini-3.5-flash", "gemini-4.0-pro", "gemini-4.0-flash-tts"]),
+    ["gemini-4.0-flash", "gemini-3.5-flash", "gemini-4.0-flash-preview", "gemini-3.5-flash-lite"],
+  );
+});
+
+test("Gemini: listarModelos devuelve solo los que generan texto", async () => {
+  const p = new ProveedorGemini({ apiKey: "x", fetchImpl: async () => listaModelos(["gemini-4.0-flash", "text-embedding-005"]) });
+  assert.deepEqual(await p.listarModelos(), ["gemini-4.0-flash"]);
+  const malaClave = new ProveedorGemini({
+    apiKey: "x",
+    fetchImpl: async () => respuesta([], { status: 400, json: { error: { message: "API key not valid" } } }),
+  });
+  await assert.rejects(malaClave.listarModelos(), (e) => e.accionConfigurar === true);
 });
 
 test("Gemini: cancelar la petición lanza Cancelado", async () => {

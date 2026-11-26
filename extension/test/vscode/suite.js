@@ -131,6 +131,27 @@ prueba("explicarProblema pasa el problema indicado al agente", async () => {
   assert.match(falso.llamadas[0].mensajes.at(-1).texto, /Problema indicado:\*\* línea 31: «Comparación con is» \(Pylance\)/);
 });
 
+prueba("«Probar conexión» comprueba el motor con un mensaje de prueba", async () => {
+  const falso = proveedorFalso();
+  api.usarProveedor(falso);
+  await api.probarConexion();
+  assert.strictEqual(falso.llamadas.length, 1);
+  assert.match(falso.llamadas[0].sistema, /prueba de conexión/);
+});
+
+prueba("un archivo fuera de la carpeta abierta se identifica solo por su nombre", async () => {
+  const falso = proveedorFalso();
+  api.usarProveedor(falso);
+  const fuera = path.resolve(EJEMPLOS, "..", "README.md");
+  const doc = await vscode.workspace.openTextDocument(fuera);
+  await vscode.window.showTextDocument(doc);
+  await api.ejecutarAccion(undefined, { pregunta: "¿qué es esto?" });
+  const mensaje = falso.llamadas[0].mensajes.at(-1).texto;
+  assert.match(mensaje, /`README\.md`/);
+  assert.doesNotMatch(mensaje, /Users|Escritorio/);
+  await vscode.commands.executeCommand("workbench.action.closeActiveEditor");
+});
+
 prueba("el panel lateral se abre sin errores", async () => {
   await vscode.commands.executeCommand("mentor.abrirPanel");
   await esperar(500);

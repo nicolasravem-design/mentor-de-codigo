@@ -1,5 +1,12 @@
 # Cambios
 
+## 2.0.2
+
+- Gemini: si el modelo elegido y el de respaldo fallan (saturado o inexistente), el mentor pregunta a Google qué modelos tiene disponibles tu API key y prueba con ellos.
+- Nuevo comando y botón **🩺 Probar conexión**: comprueba la API key, lista tus modelos y envía un mensaje de prueba, explicando qué falla.
+- El panel muestra la versión de la extensión.
+- Privacidad: si el archivo está fuera de la carpeta abierta, a la IA solo se le envía su nombre, no la ruta completa.
+
 ## 2.0.1
 
 - Si Gemini está saturado (error 503), el mentor reintenta y pasa a un modelo de respaldo (`mentor.gemini.modeloRespaldo`), y lo muestra en la traza.
