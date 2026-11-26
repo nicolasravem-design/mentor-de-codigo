@@ -4,8 +4,8 @@
 
 Proyecto final de la materia **Inteligencia Artificial en la Formación Profesional**.
 
-[![Descargar](https://img.shields.io/github/v/release/nicolasravem-design/mentor-de-codigo-ia?label=descargar&color=2ea44f)](https://github.com/nicolasravem-design/mentor-de-codigo-ia/releases/latest)
-[![Tests](https://github.com/nicolasravem-design/mentor-de-codigo-ia/actions/workflows/ci.yml/badge.svg)](https://github.com/nicolasravem-design/mentor-de-codigo-ia/actions/workflows/ci.yml)
+[![Descargar](https://img.shields.io/github/v/release/nicolasravem-design/mentor-de-codigo?label=descargar&color=2ea44f)](https://github.com/nicolasravem-design/mentor-de-codigo/releases/latest)
+[![Tests](https://github.com/nicolasravem-design/mentor-de-codigo/actions/workflows/ci.yml/badge.svg)](https://github.com/nicolasravem-design/mentor-de-codigo/actions/workflows/ci.yml)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-green)
 
 <img src="docs/img/panel-mentor.jpg" alt="El panel del Mentor de Código dentro de VS Code respondiendo a «¿Cómo sigo?» con el siguiente paso, una pista y una hoja de ruta" width="800">
@@ -46,7 +46,7 @@ y una **cuenta de Google**.
 
 ### Paso 1 · Descarga el mentor
 
-Entra en la [**página de descargas**](https://github.com/nicolasravem-design/mentor-de-codigo-ia/releases/latest)
+Entra en la [**página de descargas**](https://github.com/nicolasravem-design/mentor-de-codigo/releases/latest)
 y, en el apartado **Assets**, pulsa el archivo que termina en **`.vsix`**.
 
 ### Paso 2 · Instálalo en VS Code

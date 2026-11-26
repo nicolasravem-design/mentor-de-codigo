@@ -7,10 +7,10 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/nicolasravem-design/mentor-de-codigo-ia"
+    "url": "https://github.com/nicolasravem-design/mentor-de-codigo"
   },
-  "homepage": "https://github.com/nicolasravem-design/mentor-de-codigo-ia#readme",
-  "bugs": "https://github.com/nicolasravem-design/mentor-de-codigo-ia/issues",
+  "homepage": "https://github.com/nicolasravem-design/mentor-de-codigo#readme",
+  "bugs": "https://github.com/nicolasravem-design/mentor-de-codigo/issues",
   "engines": {
     "vscode": "^1.90.0",
     "node": ">=20"

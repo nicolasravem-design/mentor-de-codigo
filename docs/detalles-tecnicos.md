@@ -110,7 +110,7 @@ El mismo agente con sus 7 skills se instala en [Claude Code](https://claude.com/
 Escribe cada línea en un mensaje distinto:
 
 ```text
-/plugin marketplace add nicolasravem-design/mentor-de-codigo-ia
+/plugin marketplace add nicolasravem-design/mentor-de-codigo
 ```
 ```text
 /plugin install mentor-de-codigo@mentor-de-codigo-ia

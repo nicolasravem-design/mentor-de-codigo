@@ -5,7 +5,7 @@ de los problemas al momento, te explica los conceptos y te orienta sobre cómo s
 hacerte el trabajo**: te da pistas para que aprendas haciéndolo tú.
 
 Proyecto de la materia *Inteligencia Artificial en la Formación Profesional*.
-Código fuente: [github.com/nicolasravem-design/mentor-de-codigo-ia](https://github.com/nicolasravem-design/mentor-de-codigo-ia)
+Código fuente: [github.com/nicolasravem-design/mentor-de-codigo](https://github.com/nicolasravem-design/mentor-de-codigo)
 
 ## Qué hace
 
