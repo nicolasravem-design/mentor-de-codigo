@@ -4,6 +4,8 @@
 
 Proyecto final de la materia **Inteligencia Artificial en la Formación Profesional**.
 
+### 🌐 [Página web del proyecto: explicación e instalación paso a paso](https://nicolasravem-design.github.io/mentor-de-codigo/)
+
 [![Descargar](https://img.shields.io/github/v/release/nicolasravem-design/mentor-de-codigo?label=descargar&color=2ea44f)](https://github.com/nicolasravem-design/mentor-de-codigo/releases/latest)
 [![Tests](https://github.com/nicolasravem-design/mentor-de-codigo/actions/workflows/ci.yml/badge.svg)](https://github.com/nicolasravem-design/mentor-de-codigo/actions/workflows/ci.yml)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-green)

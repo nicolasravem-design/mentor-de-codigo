@@ -2,7 +2,7 @@
   "name": "mentor-de-codigo",
   "displayName": "Mentor de Código IA",
   "description": "Un agente de IA que te acompaña mientras programas: revisa tu código, detecta errores y vulnerabilidades en vivo, te explica los conceptos y te orienta sobre cómo seguir.",
-  "version": "2.0.2",
+  "version": "2.0.3",
   "publisher": "nicolasravem-design",
   "license": "MIT",
   "repository": {
@@ -20,7 +20,7 @@
   "icon": "media/icono.png",
   "galleryBanner": { "color": "#1e293b", "theme": "dark" },
   "main": "./extension.js",
-  "activationEvents": ["onStartupFinished"],
+  "activationEvents": ["onStartupFinished", "onUri"],
   "contributes": {
     "viewsContainers": {
       "activitybar": [

@@ -262,6 +262,18 @@ function activate(context) {
     await enviarEstado();
   }
 
+  /**
+   * Enlaces desde la web: vscode://nicolasravem-design.mentor-de-codigo/<ruta>
+   * Solo se aceptan estas rutas fijas; cualquier otra cosa abre el panel.
+   */
+  async function abrirDesdeEnlace(ruta) {
+    const destino = String(ruta || "").replace(/^\/+|\/+$/g, "").toLowerCase();
+    if (destino === "configurar") return configurar();
+    if (destino === "probar") return probarConexion();
+    return panel.mostrar();
+  }
+  context.subscriptions.push(vscode.window.registerUriHandler({ handleUri: (uri) => abrirDesdeEnlace(uri.path) }));
+
   for (const [comando, accion] of Object.entries(COMANDOS_ACCION)) {
     context.subscriptions.push(vscode.commands.registerCommand(comando, () => ejecutarAccion(accion)));
   }
@@ -329,6 +341,7 @@ function activate(context) {
     agente,
     ejecutarAccion,
     probarConexion,
+    abrirDesdeEnlace,
     usarProveedor(proveedor) {
       proveedorDePrueba = proveedor;
     },

@@ -152,6 +152,16 @@ prueba("un archivo fuera de la carpeta abierta se identifica solo por su nombre"
   await vscode.commands.executeCommand("workbench.action.closeActiveEditor");
 });
 
+prueba("los enlaces vscode:// de la web abren el panel o la prueba de conexión", async () => {
+  const falso = proveedorFalso();
+  api.usarProveedor(falso);
+  await api.abrirDesdeEnlace("/probar");
+  assert.strictEqual(falso.llamadas.length, 1, "/probar debe lanzar la prueba de conexión");
+  await api.abrirDesdeEnlace("/abrir");
+  await api.abrirDesdeEnlace("/ruta-desconocida");
+  assert.strictEqual(falso.llamadas.length, 1, "las demás rutas solo abren el panel");
+});
+
 prueba("el panel lateral se abre sin errores", async () => {
   await vscode.commands.executeCommand("mentor.abrirPanel");
   await esperar(500);

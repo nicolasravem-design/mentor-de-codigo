@@ -1,5 +1,9 @@
 # Cambios
 
+## 2.0.3
+
+- Enlaces directos desde la web: `vscode://nicolasravem-design.mentor-de-codigo/abrir`, `/configurar` y `/probar` abren VS Code con el panel, el asistente de configuración o la prueba de conexión.
+
 ## 2.0.2
 
 - Gemini: si el modelo elegido y el de respaldo fallan (saturado o inexistente), el mentor pregunta a Google qué modelos tiene disponibles tu API key y prueba con ellos.
