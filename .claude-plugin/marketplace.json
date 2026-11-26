@@ -4,15 +4,15 @@
     "name": "nicolasravem-design"
   },
   "metadata": {
-    "description": "Marketplace del proyecto Mentor de Código IA: un agente con 6 skills que revisa código y enseña a mejorarlo.",
-    "version": "1.0.0"
+    "description": "Marketplace del proyecto Mentor de Código IA: un agente con 7 skills que revisa código, enseña a mejorarlo y orienta el siguiente paso.",
+    "version": "2.0.0"
   },
   "plugins": [
     {
       "name": "mentor-de-codigo",
       "source": "./plugins/mentor-de-codigo",
-      "description": "Agente mentor que revisa código de estudiantes con 6 skills: bugs, seguridad, buenas prácticas, tests, explicación didáctica y evaluación con rúbrica.",
-      "version": "1.0.0",
+      "description": "Agente mentor que revisa código de estudiantes con 7 skills: bugs, seguridad, buenas prácticas, tests, explicación didáctica, evaluación con rúbrica y siguiente paso.",
+      "version": "2.0.0",
       "category": "education"
     }
   ]

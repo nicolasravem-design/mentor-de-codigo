@@ -1,7 +1,7 @@
 {
   "name": "mentor-de-codigo",
-  "version": "1.0.0",
-  "description": "Agente mentor que revisa código de estudiantes y les enseña a mejorarlo. Incluye 6 skills: detectar bugs, auditar seguridad, buenas prácticas, generar tests, explicar y enseñar, y evaluar con rúbrica.",
+  "version": "2.0.0",
+  "description": "Agente mentor que revisa código de estudiantes y les enseña a mejorarlo. Incluye 7 skills: detectar bugs, auditar seguridad, buenas prácticas, generar tests, explicar y enseñar, evaluar con rúbrica y orientar el siguiente paso.",
   "author": {
     "name": "nicolasravem-design"
   },

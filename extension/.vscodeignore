@@ -1,0 +1,17 @@
+test/**
+scripts/**
+dist/**
+.vista-previa/**
+.vscode-test/**
+.vscode/**
+.gitignore
+**/*.map
+**/*.d.ts
+**/*.d.mts
+**/*.d.cts
+**/*.mjs
+**/*.mts
+**/*.cts
+node_modules/@anthropic-ai/sdk/src/**
+node_modules/@vscode/**
+node_modules/.bin/**

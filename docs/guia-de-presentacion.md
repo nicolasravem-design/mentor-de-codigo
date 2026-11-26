@@ -1,58 +1,69 @@
-# Guía para presentar el proyecto (≈ 7 minutos)
+# Guía para presentar el proyecto (≈ 8 minutos)
+
+## Antes de la clase (5 minutos)
+
+- Instala el `.vsix` en VS Code y configura un motor (Gemini con tu API key, u Ollama si no
+  habrá internet). Prueba una vez **🧭 ¿Cómo sigo?** para asegurarte de que responde.
+- Abre la carpeta `ejemplos/` en VS Code.
+- Ten a mano [`ejemplos/informe-ejemplo.md`](../ejemplos/informe-ejemplo.md) por si falla la conexión.
 
 ## 1. El problema (1 min)
 
-- En formación profesional, cada docente corrige decenas de prácticas: el feedback llega tarde
-  y suele ser corto («falla el cálculo», «mejorar seguridad»).
-- El estudiante sabe *qué* está mal, pero no *por qué* ni cómo evitarlo.
-- En la empresa le exigirán revisiones de código, tests y seguridad, que casi no se practican.
+- En una clase de programación, el docente no puede atender a todos los que se atascan a la vez.
+- Las correcciones llegan tarde y dicen *qué* está mal, pero no *por qué* ni cómo evitarlo.
+- Si el estudiante le pide la práctica a una IA genérica, se la hace… y no aprende.
 
 ## 2. La solución (1 min)
 
-**Mentor de Código**: un agente de IA con 6 skills que revisa una práctica, explica cada error
-como un profesor, escribe tests que lo demuestran y pone nota con una rúbrica pública.
+**Mentor de Código**: un agente de IA con 7 skills que vive **dentro del editor**. Ve lo que el
+estudiante escribe, le avisa de los problemas al momento y, cuando se atasca, le da **el
+siguiente paso con una pista**, no la solución (modo tutor).
 
-Muestra el diagrama del README: **agente = orquestador**, **skills = capacidades especializadas**.
+Enseña el diagrama del README: **agente = orquestador** que percibe, decide, actúa, razona y
+recuerda; **skills = conocimiento experto** en archivos de texto.
 
 ## 3. Conceptos de IA que aplica (1 min)
 
 | Concepto | Dónde se ve |
 |---|---|
-| **Agente** | Planifica y ejecuta 6 fases, usa herramientas (leer archivos, ejecutar scripts) y decide el orden |
-| **Skills** | Conocimiento experto empaquetado y reutilizable, que se carga solo cuando hace falta |
-| **Uso de herramientas** | La IA ejecuta los scripts de Python y razona sobre su salida |
-| **Humano en el bucle** | Verificación manual de falsos positivos; el profesor decide la nota final |
-| **IA explicable** | La nota muestra el cálculo y cada hallazgo cita `archivo:línea` |
+| **Agente** | Ciclo percibir → decidir → actuar → razonar → recordar; el panel muestra cada paso |
+| **Skills** | 7 archivos `SKILL.md`: conocimiento experto empaquetado y reutilizable (los mismos en VS Code y en Claude Code) |
+| **Uso de herramientas** | El agente ejecuta el escáner de seguridad y las métricas y razona sobre sus resultados |
+| **Contexto** | Usa el cursor, la selección, las ediciones recientes y los errores del editor |
+| **Memoria** | Recuerda la conversación para las preguntas de seguimiento |
+| **Humano en el bucle / IA responsable** | Modo tutor, nota orientativa, verificación de falsos positivos, motor local (Ollama) por privacidad |
 
-## 4. Demo en directo (3 min)
+## 4. Demo en directo (4 min)
 
-1. Abre `ejemplos/tienda.py` y comenta que tiene errores a propósito.
-2. Ejecuta los scripts, que funcionan sin IA, para que se vea que hay análisis real:
-   ```bash
-   python plugins/mentor-de-codigo/skills/auditar-seguridad/scripts/escanear_seguridad.py ejemplos/tienda.py
-   ```
-3. En Claude Code: `/mentor-de-codigo:revisar ejemplos/tienda.py`.
-   Si no hay tiempo o conexión, enseña `ejemplos/informe-ejemplo.md`.
-4. Ejecuta los tests generados y muestra que fallan los 7 tests de bugs:
-   ```bash
-   python -m unittest discover -s ejemplos/tests -v
-   ```
-5. **Golpe final:** corrige en directo el bug B3 (`carrito=None`) y vuelve a ejecutar: un test
-   más en verde. *«El estudiante comprueba él mismo que ha arreglado el error».*
+1. **Análisis en vivo (sin IA).** Abre `tienda.py`: aparecen los subrayados. Escribe en una
+   línea nueva `el.innerHTML = datos` en un archivo `.js`: el aviso aparece al instante.
+   *«Esto funciona sin internet y sin coste».*
+2. **La bombilla.** Ponte sobre la línea 39 (la consulta SQL) → bombilla →
+   «🎓 Mentor: explícame este problema». El mentor explica la inyección SQL con una analogía.
+3. **¿Cómo sigo?** Pon el cursor en la línea 25 (`calcular_media`) y pulsa `Ctrl+Alt+M`.
+   Muestra que **no da la solución**: da una pista («¿qué índices existen?»).
+4. **Revisar todo.** Pulsa **🔍 Revisar todo** y enseña la traza del agente (plan, herramientas,
+   modelo), la tabla de bugs y la nota con la rúbrica.
+5. **Tests.** Pulsa **🧪 Tests** → **Abrir en archivo nuevo**. *«El estudiante comprueba él
+   mismo que ha arreglado el error».*
 
 ## 5. Uso responsable y cierre (1 min)
 
-- El agente **no hace la práctica** por el estudiante: explica y propone ejercicios.
-- La nota es **orientativa y transparente**; la última palabra la tiene el docente.
-- Privacidad: no subir código con datos reales.
-- Mejoras futuras: revisión automática de *pull requests* en GitHub Classroom y un panel para el docente.
+- El mentor **no hace la práctica**: modo tutor activado por defecto.
+- Transparente: se ve qué hace el agente y sus instrucciones son texto legible.
+- Accesible: Gemini con nivel gratuito u Ollama gratis y sin internet.
+- Privacidad: el análisis en vivo no sale del ordenador y las claves se guardan cifradas.
+- Calidad: 78 tests automáticos, 9 de ellos dentro de un VS Code real.
 
 ## Preguntas que pueden hacerte
 
-- **¿En qué se diferencia de pedirle a ChatGPT «revisa mi código»?** En que el proceso está
-  definido (6 fases fijas), usa herramientas que hacen un análisis real, la rúbrica es siempre
-  la misma (resultados coherentes) y el objetivo es didáctico: lecciones y ejercicios.
-- **¿Y si la IA se equivoca?** Los scripts son deterministas y tienen 34 tests; los hallazgos se
-  verifican y cada uno cita la línea exacta, para que el estudiante lo compruebe.
-- **¿Se puede adaptar a otra asignatura?** Sí: basta con editar `rubrica.md` o los `SKILL.md`,
-  que son texto plano.
+- **¿En qué se diferencia de pedirle a ChatGPT «revisa mi código»?** Está dentro del editor y
+  ve el contexto (cursor, ediciones, errores) sin copiar y pegar; sigue un proceso definido con
+  skills especializadas; usa herramientas que hacen un análisis real; y está diseñado para
+  enseñar (pistas, lecciones, ejercicios), no para dar la solución.
+- **¿Y si la IA se equivoca?** El análisis en vivo es determinista y está probado. Las
+  respuestas de la IA citan la línea exacta para que el estudiante lo compruebe, y el docente
+  tiene la última palabra.
+- **¿Cuánto cuesta?** Con Ollama, nada. Con Gemini se puede usar el nivel gratuito (con
+  límites de uso). Claude es de pago, pero da la mejor calidad.
+- **¿Se puede adaptar a otra asignatura?** Sí: las skills y la rúbrica son archivos de texto.

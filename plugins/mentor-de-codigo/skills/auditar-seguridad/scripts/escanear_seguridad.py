@@ -59,108 +59,30 @@ class Hallazgo:
     recomendacion: str
 
 
-def _r(patron: str, flags: int = 0) -> re.Pattern:
-    return re.compile(patron, flags)
+RUTA_REGLAS = Path(__file__).resolve().parent.parent / "reglas.json"
 
 
-REGLAS: list[Regla] = [
-    Regla(
-        "SEC001", "ALTA", "A07:2021 Fallos de autenticación",
-        "Contraseña, token o clave API escrita en el código",
-        _r(r"""\b\w*(password|passwd|pwd|contrase[ñn]a|secret|secreto|api[_-]?key|apikey|token|access[_-]?key|private[_-]?key)\w*["']?\s*[:=]\s*["'][^"'\s]{4,}["']""", re.I),
-        "Mueve el secreto a una variable de entorno (os.environ / process.env) o a un "
-        "archivo .env excluido en .gitignore, y revoca el valor expuesto.",
-        revisa_comentarios=True, es_secreto=True,
-    ),
-    Regla(
-        "SEC002", "ALTA", "A02:2021 Fallos criptográficos",
-        "Clave de acceso de AWS en el código",
-        _r(r"\bAKIA[0-9A-Z]{16}\b"),
-        "Revoca la clave en la consola de AWS y usa roles o variables de entorno.",
-        revisa_comentarios=True, es_secreto=True,
-    ),
-    Regla(
-        "SEC003", "ALTA", "A02:2021 Fallos criptográficos",
-        "Clave privada incluida en el código",
-        _r(r"-----BEGIN (RSA |EC |DSA |OPENSSH |ENCRYPTED )?PRIVATE KEY-----"),
-        "Elimina la clave del repositorio (también del historial de git) y genera una nueva.",
-        revisa_comentarios=True, es_secreto=True,
-    ),
-    Regla(
-        "SEC004", "ALTA", "A03:2021 Inyección",
-        "Ejecución dinámica de código (eval / exec / new Function)",
-        _r(r"(?<![\w.])(eval|exec)\s*\(|\bnew\s+Function\s*\("),
-        "No ejecutes texto como código. Usa json.loads / ast.literal_eval / JSON.parse "
-        "o un diccionario de funciones permitidas.",
-    ),
-    Regla(
-        "SEC005", "ALTA", "A03:2021 Inyección",
-        "Comando del sistema que puede permitir inyección de comandos",
-        _r(r"\bos\.(system|popen)\s*\(|shell\s*=\s*True|\bexecSync\s*\(|child_process\.exec\s*\("),
-        "Usa subprocess.run([...]) con una lista de argumentos y shell=False "
-        "(o execFile en Node) y valida las entradas.",
-    ),
-    Regla(
-        "SEC006", "ALTA", "A03:2021 Inyección",
-        "Consulta SQL construida con f-string, concatenación o format (inyección SQL)",
-        _r(
-            r"""\b(execute|executemany|query|raw)\s*\(\s*f["']"""
-            r"""|\bf["'][^"'\n]*\b(SELECT|INSERT|UPDATE|DELETE|DROP)\b[^"'\n]*\{"""
-            r"""|(?P<q>["'])(?:(?!(?P=q)).)*\b(SELECT|INSERT|UPDATE|DELETE|DROP)\b(?:(?!(?P=q)).)*(?P=q)\s*(\+|%\s|\.format\s*\()"""
-            r"""|`[^`\n]*\b(SELECT|INSERT|UPDATE|DELETE|DROP)\b[^`\n]*\$\{""",
-            re.I,
-        ),
-        "Usa consultas parametrizadas: cursor.execute('... WHERE id = ?', (id,)).",
-    ),
-    Regla(
-        "SEC007", "ALTA", "A08:2021 Fallos de integridad de datos",
-        "Deserialización insegura (pickle / marshal / yaml.load sin SafeLoader)",
-        _r(r"\b(pickle|cPickle|marshal)\.loads?\s*\(|\byaml\.load\s*\((?![^)]*SafeLoader)"),
-        "No deserialices datos no confiables con pickle. Usa JSON o yaml.safe_load.",
-    ),
-    Regla(
-        "SEC008", "MEDIA", "A02:2021 Fallos criptográficos",
-        "Algoritmo de hash débil (MD5 / SHA-1)",
-        _r(r"""hashlib\.(md5|sha1)\s*\(|createHash\(\s*["'](md5|sha1)["']|(?<![\w.])md5\s*\(""", re.I),
-        "Para contraseñas usa bcrypt, scrypt o argon2. Para integridad, SHA-256 o superior.",
-    ),
-    Regla(
-        "SEC009", "MEDIA", "A03:2021 Inyección (XSS)",
-        "Inserción de HTML sin escapar (posible XSS)",
-        _r(r"\.(innerHTML|outerHTML)\s*\+?=|document\.write(ln)?\s*\(|dangerouslySetInnerHTML|\|\s*safe\b|\{\{\{"),
-        "Usa textContent / innerText o escapa el contenido antes de insertarlo en la página.",
-    ),
-    Regla(
-        "SEC010", "MEDIA", "A02:2021 Fallos criptográficos",
-        "Verificación de certificados TLS desactivada",
-        _r(r"verify\s*=\s*False|rejectUnauthorized\s*:\s*false|NODE_TLS_REJECT_UNAUTHORIZED|CERT_NONE"),
-        "Mantén la verificación TLS activa; si usas un certificado propio, indica su ruta.",
-    ),
-    Regla(
-        "SEC011", "MEDIA", "A05:2021 Configuración de seguridad incorrecta",
-        "Modo debug activado",
-        _r(r"\bdebug\s*[=:]\s*true\b", re.I),
-        "Desactiva el modo debug en producción y léelo de una variable de entorno.",
-    ),
-    Regla(
-        "SEC012", "MEDIA", "A02:2021 Fallos criptográficos",
-        "Generador aleatorio no criptográfico usado para tokens o contraseñas",
-        _r(r"\b\w*(token|password|passwd|secret|clave|contrase[ñn]a|otp|session|codigo)\w*\s*=.*\b(random\.(random|randint|choice|choices|randrange)|Math\.random)\s*\(", re.I),
-        "Usa el módulo secrets (Python) o crypto.randomUUID / crypto.getRandomValues (JS).",
-    ),
-    Regla(
-        "SEC013", "BAJA", "A05:2021 Configuración de seguridad incorrecta",
-        "CORS abierto a cualquier origen",
-        _r(r"""Access-Control-Allow-Origin["']?\s*[:,]\s*["']\*|\borigins?\s*[:=]\s*["']\*["']""", re.I),
-        "Limita CORS a los dominios que realmente necesitan acceder a la API.",
-    ),
-    Regla(
-        "SEC014", "BAJA", "A09:2021 Fallos de registro y monitorización",
-        "Posible registro de datos sensibles en logs o consola",
-        _r(r"\b(print|console\.(log|info|debug)|log(ger|ging)?\.(info|debug|warning|error))\s*\(.*\b(password|passwd|contrase[ñn]a|token|secret|tarjeta)", re.I),
-        "No muestres ni registres contraseñas, tokens ni datos de tarjetas.",
-    ),
-]
+def traducir_patron(patron: str) -> str:
+    """Convierte la sintaxis de JavaScript de reglas.json a la del módulo re de Python."""
+    patron = re.sub(r"\(\?<(?=[A-Za-z_])", "(?P<", patron)  # (?<nombre>  ->  (?P<nombre>
+    return re.sub(r"\\k<(\w+)>", r"(?P=\1)", patron)  # \k<nombre>  ->  (?P=nombre)
+
+
+def cargar_reglas(ruta: Path = RUTA_REGLAS) -> list[Regla]:
+    datos = json.loads(ruta.read_text(encoding="utf-8"))
+    reglas = []
+    for r in datos["reglas"]:
+        flags = re.I if "i" in r.get("flags", "") else 0
+        reglas.append(Regla(
+            r["id"], r["gravedad"], r["owasp"], r["titulo"],
+            re.compile(traducir_patron(r["patron"]), flags), r["recomendacion"],
+            revisa_comentarios=r.get("revisaComentarios", False),
+            es_secreto=r.get("esSecreto", False),
+        ))
+    return reglas
+
+
+REGLAS: list[Regla] = cargar_reglas()
 
 _COMENTARIO = re.compile(r"^\s*(#|//|/\*|\*|<!--|--)")
 _CADENA = re.compile(r"""(["'])([^"'\n]{0,})\1""")

@@ -8,8 +8,8 @@ Delega esta tarea en el subagente **mentor-de-codigo** (del plugin `mentor-de-co
 Qué revisar: `$ARGUMENTS`
 (si está vacío, revisa el proyecto del directorio actual).
 
-Pídele que siga su flujo completo de 6 fases (bugs, seguridad, buenas prácticas, tests,
-explicación didáctica y evaluación con rúbrica) y que guarde el informe en `informe-mentor.md`.
+Pídele que siga su flujo completo de 7 fases (bugs, seguridad, buenas prácticas, tests,
+explicación didáctica, evaluación con rúbrica y siguiente paso) y que guarde el informe en `informe-mentor.md`.
 
 Cuando termine, muéstrame:
 1. La nota final y la calificación.

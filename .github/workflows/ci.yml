@@ -5,23 +5,50 @@ on:
   pull_request:
 
 jobs:
-  tests:
+  python:
+    name: Scripts de Python (${{ matrix.python-version }})
     runs-on: ubuntu-latest
     strategy:
       matrix:
         python-version: ["3.10", "3.13"]
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-
-      - name: Tests del proyecto
+      - name: Tests del plugin y de los scripts
         run: python -m unittest discover -s tests -v
-
       - name: Escáner de seguridad sobre los ejemplos
         run: python plugins/mentor-de-codigo/skills/auditar-seguridad/scripts/escanear_seguridad.py ejemplos
-
       - name: Métricas de calidad sobre los ejemplos
         run: python plugins/mentor-de-codigo/skills/buenas-practicas/scripts/metricas_codigo.py ejemplos
+
+  extension:
+    name: Extensión de VS Code
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: extension
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: extension/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: npm ci
+      - name: Las skills empaquetadas coinciden con las del plugin
+        run: node scripts/sincronizar-skills.js --comprobar
+      - name: Tests unitarios
+        run: npm test
+      - name: Tests de integración en VS Code
+        run: xvfb-run -a npm run test:vscode
+      - name: Empaquetar la extensión
+        run: npm run empaquetar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mentor-de-codigo-vsix
+          path: extension/dist/*.vsix

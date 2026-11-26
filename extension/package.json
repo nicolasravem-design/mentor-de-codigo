@@ -1,0 +1,168 @@
+{
+  "name": "mentor-de-codigo",
+  "displayName": "Mentor de Código IA",
+  "description": "Un agente de IA que te acompaña mientras programas: revisa tu código, detecta errores y vulnerabilidades en vivo, te explica los conceptos y te orienta sobre cómo seguir.",
+  "version": "2.0.0",
+  "publisher": "nicolasravem-design",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nicolasravem-design/mentor-de-codigo-ia"
+  },
+  "homepage": "https://github.com/nicolasravem-design/mentor-de-codigo-ia#readme",
+  "bugs": "https://github.com/nicolasravem-design/mentor-de-codigo-ia/issues",
+  "engines": {
+    "vscode": "^1.90.0",
+    "node": ">=20"
+  },
+  "categories": ["Education", "Linters", "AI", "Programming Languages"],
+  "keywords": ["mentor", "educacion", "code review", "tutor", "aprender a programar", "seguridad", "gemini", "claude", "ollama"],
+  "icon": "media/icono.png",
+  "galleryBanner": { "color": "#1e293b", "theme": "dark" },
+  "main": "./extension.js",
+  "activationEvents": ["onStartupFinished"],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        { "id": "mentor", "title": "Mentor de Código", "icon": "media/mentor.svg" }
+      ]
+    },
+    "views": {
+      "mentor": [
+        { "type": "webview", "id": "mentor.panel", "name": "Mentor" }
+      ]
+    },
+    "commands": [
+      { "command": "mentor.abrirPanel", "title": "Abrir el panel", "category": "Mentor", "icon": "$(mortar-board)" },
+      { "command": "mentor.revisarArchivo", "title": "Revisar este archivo", "category": "Mentor" },
+      { "command": "mentor.comoSigo", "title": "¿Cómo sigo?", "category": "Mentor" },
+      { "command": "mentor.explicar", "title": "Explicar el código", "category": "Mentor" },
+      { "command": "mentor.buscarBugs", "title": "Buscar bugs", "category": "Mentor" },
+      { "command": "mentor.revisarSeguridad", "title": "Revisar la seguridad", "category": "Mentor" },
+      { "command": "mentor.mejorar", "title": "Mejorar el código (buenas prácticas)", "category": "Mentor" },
+      { "command": "mentor.generarTests", "title": "Generar tests", "category": "Mentor" },
+      { "command": "mentor.ponerNota", "title": "Evaluar con rúbrica", "category": "Mentor" },
+      { "command": "mentor.explicarProblema", "title": "Explicar este problema", "category": "Mentor" },
+      { "command": "mentor.configurar", "title": "Elegir el motor de IA y la API key", "category": "Mentor" },
+      { "command": "mentor.nuevaConversacion", "title": "Nueva conversación", "category": "Mentor", "icon": "$(clear-all)" }
+    ],
+    "submenus": [
+      { "id": "mentor.submenu", "label": "Mentor de Código" }
+    ],
+    "menus": {
+      "editor/context": [
+        { "submenu": "mentor.submenu", "group": "navigation@99" }
+      ],
+      "mentor.submenu": [
+        { "command": "mentor.explicar", "group": "1@1" },
+        { "command": "mentor.comoSigo", "group": "1@2" },
+        { "command": "mentor.revisarArchivo", "group": "2@1" },
+        { "command": "mentor.buscarBugs", "group": "2@2" },
+        { "command": "mentor.revisarSeguridad", "group": "2@3" },
+        { "command": "mentor.mejorar", "group": "2@4" },
+        { "command": "mentor.generarTests", "group": "3@1" },
+        { "command": "mentor.ponerNota", "group": "3@2" }
+      ],
+      "view/title": [
+        { "command": "mentor.nuevaConversacion", "when": "view == mentor.panel", "group": "navigation" }
+      ],
+      "commandPalette": [
+        { "command": "mentor.explicarProblema", "when": "false" }
+      ]
+    },
+    "keybindings": [
+      { "command": "mentor.comoSigo", "key": "ctrl+alt+m", "mac": "cmd+alt+m", "when": "editorTextFocus" },
+      { "command": "mentor.explicar", "key": "ctrl+alt+e", "mac": "cmd+alt+e", "when": "editorTextFocus" },
+      { "command": "mentor.revisarArchivo", "key": "ctrl+alt+r", "mac": "cmd+alt+r", "when": "editorTextFocus" }
+    ],
+    "configuration": {
+      "title": "Mentor de Código",
+      "properties": {
+        "mentor.proveedor": {
+          "type": "string",
+          "enum": ["gemini", "claude", "ollama"],
+          "enumDescriptions": [
+            "Google Gemini: API key gratuita con una cuenta de Google (con límites de uso).",
+            "Anthropic Claude: la mejor calidad revisando código; API key de pago.",
+            "Ollama: modelo local en tu ordenador, gratis y sin internet (necesita Ollama instalado)."
+          ],
+          "default": "gemini",
+          "description": "Motor de IA que usa el mentor. Usa el comando «Mentor: Elegir el motor de IA y la API key» para configurarlo."
+        },
+        "mentor.gemini.modelo": {
+          "type": "string",
+          "default": "gemini-flash-latest",
+          "description": "Modelo de Gemini. «gemini-flash-latest» apunta siempre al Flash más reciente."
+        },
+        "mentor.claude.modelo": {
+          "type": "string",
+          "enum": ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"],
+          "enumDescriptions": [
+            "Claude Opus 5.5: el más capaz.",
+            "Claude Sonnet 5.5: equilibrio entre calidad y coste.",
+            "Claude Haiku 5.5: el más rápido y barato."
+          ],
+          "default": "claude-opus-5-5",
+          "description": "Modelo de Claude."
+        },
+        "mentor.claude.esfuerzo": {
+          "type": "string",
+          "enum": ["low", "medium", "high"],
+          "default": "medium",
+          "description": "Cuánto razona Claude antes de responder. Más esfuerzo = respuestas más cuidadosas, pero más lentas y caras."
+        },
+        "mentor.ollama.modelo": {
+          "type": "string",
+          "default": "qwen2.5-coder:7b",
+          "description": "Modelo de Ollama (descárgalo antes con «ollama pull <modelo>»)."
+        },
+        "mentor.ollama.url": {
+          "type": "string",
+          "default": "http://localhost:11434",
+          "description": "Dirección del servidor de Ollama."
+        },
+        "mentor.nivel": {
+          "type": "string",
+          "enum": ["automatico", "inicial", "intermedio", "avanzado"],
+          "enumDescriptions": [
+            "El mentor deduce tu nivel a partir del código.",
+            "Explicaciones sin jerga y con analogías cotidianas.",
+            "Introduce los términos técnicos y los define.",
+            "Habla de alternativas, rendimiento y diseño."
+          ],
+          "default": "automatico",
+          "description": "Nivel de las explicaciones."
+        },
+        "mentor.modoTutor": {
+          "type": "boolean",
+          "default": true,
+          "description": "Modo tutor: el mentor da pistas y te guía en lugar de escribir la solución completa (salvo que se la pidas expresamente)."
+        },
+        "mentor.analisisEnVivo": {
+          "type": "boolean",
+          "default": true,
+          "description": "Subraya problemas de seguridad y calidad mientras escribes. Funciona sin IA y sin conexión."
+        },
+        "mentor.consejoAlGuardar": {
+          "type": "boolean",
+          "default": false,
+          "description": "Al guardar un archivo, el mentor te da un consejo breve sobre cómo seguir (como mucho uno cada 2 minutos; consume llamadas a la IA)."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "sincronizar-skills": "node scripts/sincronizar-skills.js",
+    "test": "node --test test/*.test.js",
+    "test:vscode": "node test/vscode/ejecutar.js",
+    "empaquetar": "node -e \"require('fs').mkdirSync('dist',{recursive:true})\" && vsce package --out dist/",
+    "vscode:prepublish": "node scripts/sincronizar-skills.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0"
+  },
+  "devDependencies": {
+    "@vscode/test-electron": "^3.1.0",
+    "@vscode/vsce": "^4.1.1"
+  }
+}

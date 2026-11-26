@@ -1,0 +1,137 @@
+{
+  "descripcion": "Reglas del escáner de seguridad del Mentor de Código. Las usan el script de Python (escanear_seguridad.py) y la extensión de VS Code. Las expresiones regulares están en sintaxis de JavaScript; el script de Python traduce los grupos con nombre (?<n>...) y \\k<n>.",
+  "reglas": [
+    {
+      "id": "SEC001",
+      "gravedad": "ALTA",
+      "owasp": "A07:2021 Fallos de autenticación",
+      "titulo": "Contraseña, token o clave API escrita en el código",
+      "patron": "\\b\\w*(password|passwd|pwd|contrase[ñn]a|secret|secreto|api[_-]?key|apikey|token|access[_-]?key|private[_-]?key)\\w*[\"']?\\s*[:=]\\s*[\"'][^\"'\\s]{4,}[\"']",
+      "flags": "i",
+      "recomendacion": "Mueve el secreto a una variable de entorno (os.environ / process.env) o a un archivo .env excluido en .gitignore, y revoca el valor expuesto.",
+      "revisaComentarios": true,
+      "esSecreto": true
+    },
+    {
+      "id": "SEC002",
+      "gravedad": "ALTA",
+      "owasp": "A02:2021 Fallos criptográficos",
+      "titulo": "Clave de acceso de AWS en el código",
+      "patron": "\\bAKIA[0-9A-Z]{16}\\b",
+      "flags": "",
+      "recomendacion": "Revoca la clave en la consola de AWS y usa roles o variables de entorno.",
+      "revisaComentarios": true,
+      "esSecreto": true
+    },
+    {
+      "id": "SEC003",
+      "gravedad": "ALTA",
+      "owasp": "A02:2021 Fallos criptográficos",
+      "titulo": "Clave privada incluida en el código",
+      "patron": "-----BEGIN (RSA |EC |DSA |OPENSSH |ENCRYPTED )?PRIVATE KEY-----",
+      "flags": "",
+      "recomendacion": "Elimina la clave del repositorio (también del historial de git) y genera una nueva.",
+      "revisaComentarios": true,
+      "esSecreto": true
+    },
+    {
+      "id": "SEC004",
+      "gravedad": "ALTA",
+      "owasp": "A03:2021 Inyección",
+      "titulo": "Ejecución dinámica de código (eval / exec / new Function)",
+      "patron": "(?<![\\w.])(eval|exec)\\s*\\(|\\bnew\\s+Function\\s*\\(",
+      "flags": "",
+      "recomendacion": "No ejecutes texto como código. Usa json.loads / ast.literal_eval / JSON.parse o un diccionario de funciones permitidas."
+    },
+    {
+      "id": "SEC005",
+      "gravedad": "ALTA",
+      "owasp": "A03:2021 Inyección",
+      "titulo": "Comando del sistema que puede permitir inyección de comandos",
+      "patron": "\\bos\\.(system|popen)\\s*\\(|shell\\s*=\\s*True|\\bexecSync\\s*\\(|child_process\\.exec\\s*\\(",
+      "flags": "",
+      "recomendacion": "Usa subprocess.run([...]) con una lista de argumentos y shell=False (o execFile en Node) y valida las entradas."
+    },
+    {
+      "id": "SEC006",
+      "gravedad": "ALTA",
+      "owasp": "A03:2021 Inyección",
+      "titulo": "Consulta SQL construida con f-string, concatenación o format (inyección SQL)",
+      "patron": "\\b(execute|executemany|query|raw)\\s*\\(\\s*f[\"']|\\bf[\"'][^\"'\\n]*\\b(SELECT|INSERT|UPDATE|DELETE|DROP)\\b[^\"'\\n]*\\{|(?<q>[\"'])(?:(?!\\k<q>).)*\\b(SELECT|INSERT|UPDATE|DELETE|DROP)\\b(?:(?!\\k<q>).)*\\k<q>\\s*(\\+|%\\s|\\.format\\s*\\()|`[^`\\n]*\\b(SELECT|INSERT|UPDATE|DELETE|DROP)\\b[^`\\n]*\\$\\{",
+      "flags": "i",
+      "recomendacion": "Usa consultas parametrizadas: cursor.execute('... WHERE id = ?', (id,))."
+    },
+    {
+      "id": "SEC007",
+      "gravedad": "ALTA",
+      "owasp": "A08:2021 Fallos de integridad de datos",
+      "titulo": "Deserialización insegura (pickle / marshal / yaml.load sin SafeLoader)",
+      "patron": "\\b(pickle|cPickle|marshal)\\.loads?\\s*\\(|\\byaml\\.load\\s*\\((?![^)]*SafeLoader)",
+      "flags": "",
+      "recomendacion": "No deserialices datos no confiables con pickle. Usa JSON o yaml.safe_load."
+    },
+    {
+      "id": "SEC008",
+      "gravedad": "MEDIA",
+      "owasp": "A02:2021 Fallos criptográficos",
+      "titulo": "Algoritmo de hash débil (MD5 / SHA-1)",
+      "patron": "hashlib\\.(md5|sha1)\\s*\\(|createHash\\(\\s*[\"'](md5|sha1)[\"']|(?<![\\w.])md5\\s*\\(",
+      "flags": "i",
+      "recomendacion": "Para contraseñas usa bcrypt, scrypt o argon2. Para integridad, SHA-256 o superior."
+    },
+    {
+      "id": "SEC009",
+      "gravedad": "MEDIA",
+      "owasp": "A03:2021 Inyección (XSS)",
+      "titulo": "Inserción de HTML sin escapar (posible XSS)",
+      "patron": "\\.(innerHTML|outerHTML)\\s*\\+?=|document\\.write(ln)?\\s*\\(|dangerouslySetInnerHTML|\\|\\s*safe\\b|\\{\\{\\{",
+      "flags": "",
+      "recomendacion": "Usa textContent / innerText o escapa el contenido antes de insertarlo en la página."
+    },
+    {
+      "id": "SEC010",
+      "gravedad": "MEDIA",
+      "owasp": "A02:2021 Fallos criptográficos",
+      "titulo": "Verificación de certificados TLS desactivada",
+      "patron": "verify\\s*=\\s*False|rejectUnauthorized\\s*:\\s*false|NODE_TLS_REJECT_UNAUTHORIZED|CERT_NONE",
+      "flags": "",
+      "recomendacion": "Mantén la verificación TLS activa; si usas un certificado propio, indica su ruta."
+    },
+    {
+      "id": "SEC011",
+      "gravedad": "MEDIA",
+      "owasp": "A05:2021 Configuración de seguridad incorrecta",
+      "titulo": "Modo debug activado",
+      "patron": "\\bdebug\\s*[=:]\\s*true\\b",
+      "flags": "i",
+      "recomendacion": "Desactiva el modo debug en producción y léelo de una variable de entorno."
+    },
+    {
+      "id": "SEC012",
+      "gravedad": "MEDIA",
+      "owasp": "A02:2021 Fallos criptográficos",
+      "titulo": "Generador aleatorio no criptográfico usado para tokens o contraseñas",
+      "patron": "\\b\\w*(token|password|passwd|secret|clave|contrase[ñn]a|otp|session|codigo)\\w*\\s*=.*\\b(random\\.(random|randint|choice|choices|randrange)|Math\\.random)\\s*\\(",
+      "flags": "i",
+      "recomendacion": "Usa el módulo secrets (Python) o crypto.randomUUID / crypto.getRandomValues (JS)."
+    },
+    {
+      "id": "SEC013",
+      "gravedad": "BAJA",
+      "owasp": "A05:2021 Configuración de seguridad incorrecta",
+      "titulo": "CORS abierto a cualquier origen",
+      "patron": "Access-Control-Allow-Origin[\"']?\\s*[:,]\\s*[\"']\\*|\\borigins?\\s*[:=]\\s*[\"']\\*[\"']",
+      "flags": "i",
+      "recomendacion": "Limita CORS a los dominios que realmente necesitan acceder a la API."
+    },
+    {
+      "id": "SEC014",
+      "gravedad": "BAJA",
+      "owasp": "A09:2021 Fallos de registro y monitorización",
+      "titulo": "Posible registro de datos sensibles en logs o consola",
+      "patron": "\\b(print|console\\.(log|info|debug)|log(ger|ging)?\\.(info|debug|warning|error))\\s*\\(.*\\b(password|passwd|contrase[ñn]a|token|secret|tarjeta)",
+      "flags": "i",
+      "recomendacion": "No muestres ni registres contraseñas, tokens ni datos de tarjetas."
+    }
+  ]
+}
