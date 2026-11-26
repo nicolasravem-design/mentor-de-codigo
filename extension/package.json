@@ -2,7 +2,7 @@
   "name": "mentor-de-codigo",
   "displayName": "Mentor de Código IA",
   "description": "Un agente de IA que te acompaña mientras programas: revisa tu código, detecta errores y vulnerabilidades en vivo, te explica los conceptos y te orienta sobre cómo seguir.",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "publisher": "nicolasravem-design",
   "license": "MIT",
   "repository": {
@@ -93,6 +93,11 @@
           "type": "string",
           "default": "gemini-flash-latest",
           "description": "Modelo de Gemini. «gemini-flash-latest» apunta siempre al Flash más reciente."
+        },
+        "mentor.gemini.modeloRespaldo": {
+          "type": "string",
+          "default": "gemini-flash-lite-latest",
+          "description": "Modelo que se usa si el principal está saturado (error 503) después de reintentar. Déjalo vacío para no usar respaldo."
         },
         "mentor.claude.modelo": {
           "type": "string",

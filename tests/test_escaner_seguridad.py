@@ -38,6 +38,9 @@ class TestReglas(unittest.TestCase):
         self.assertIn("SEC006", ids("cursor.execute(f\"SELECT * FROM t WHERE id = {id}\")"))
         self.assertIn("SEC006", ids("q = \"SELECT * FROM t WHERE n = '\" + nombre + \"'\""))
         self.assertIn("SEC006", ids("db.query(`SELECT * FROM t WHERE id = ${id}`)"))
+        # f-string guardada en una variable, con comillas simples dentro
+        self.assertIn("SEC006", ids("consulta = f\"SELECT * FROM u WHERE nombre = '{usuario}'\""))
+        self.assertNotIn("SEC006", ids("mensaje = f\"Hola {nombre}, selecciona una opción\""))
         self.assertNotIn("SEC006", ids('cursor.execute("SELECT * FROM t WHERE id = ?", (id,))'))
 
     def test_deserializacion(self):
@@ -95,7 +98,8 @@ class TestCLI(unittest.TestCase):
             codigo = escaner.main([str(EJEMPLOS), "--json"])
         self.assertEqual(codigo, 0)
         datos = json.loads(salida.getvalue())
-        self.assertEqual(datos["archivos_analizados"], 3)  # tienda.py, login.js, tests/test_tienda.py
+        codigo = [p for p in EJEMPLOS.rglob("*") if p.suffix in {".py", ".js"}]
+        self.assertEqual(datos["archivos_analizados"], len(codigo))
         self.assertGreater(datos["resumen"]["ALTA"], 0)
 
     def test_modo_estricto(self):

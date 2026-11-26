@@ -15,6 +15,8 @@ test("detecta secretos, inyecciones y XSS", () => {
   assert.ok(ids("cursor.execute(f\"SELECT * FROM t WHERE id = {id}\")").has("SEC006"));
   assert.ok(ids("q = \"SELECT * FROM t WHERE n = '\" + nombre + \"'\"").has("SEC006"));
   assert.ok(ids("db.query(`SELECT * FROM t WHERE id = ${id}`)").has("SEC006"));
+  assert.ok(ids("consulta = f\"SELECT * FROM u WHERE nombre = '{usuario}'\"").has("SEC006"));
+  assert.ok(!ids('mensaje = f"Hola {nombre}, selecciona una opción"').has("SEC006"));
   assert.ok(ids("el.innerHTML = datos;").has("SEC009"));
   assert.ok(ids("resultado = eval(entrada)").has("SEC004"));
 });

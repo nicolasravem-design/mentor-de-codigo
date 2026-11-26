@@ -57,7 +57,7 @@
       "gravedad": "ALTA",
       "owasp": "A03:2021 Inyección",
       "titulo": "Consulta SQL construida con f-string, concatenación o format (inyección SQL)",
-      "patron": "\\b(execute|executemany|query|raw)\\s*\\(\\s*f[\"']|\\bf[\"'][^\"'\\n]*\\b(SELECT|INSERT|UPDATE|DELETE|DROP)\\b[^\"'\\n]*\\{|(?<q>[\"'])(?:(?!\\k<q>).)*\\b(SELECT|INSERT|UPDATE|DELETE|DROP)\\b(?:(?!\\k<q>).)*\\k<q>\\s*(\\+|%\\s|\\.format\\s*\\()|`[^`\\n]*\\b(SELECT|INSERT|UPDATE|DELETE|DROP)\\b[^`\\n]*\\$\\{",
+      "patron": "\\b(execute|executemany|query|raw)\\s*\\(\\s*f[\"']|\\bf(?<fq>[\"'])(?:(?!\\k<fq>).)*\\b(SELECT|INSERT|UPDATE|DELETE|DROP)\\b(?:(?!\\k<fq>).)*\\{|(?<q>[\"'])(?:(?!\\k<q>).)*\\b(SELECT|INSERT|UPDATE|DELETE|DROP)\\b(?:(?!\\k<q>).)*\\k<q>\\s*(\\+|%\\s|\\.format\\s*\\()|`[^`\\n]*\\b(SELECT|INSERT|UPDATE|DELETE|DROP)\\b[^`\\n]*\\$\\{",
       "flags": "i",
       "recomendacion": "Usa consultas parametrizadas: cursor.execute('... WHERE id = ?', (id,))."
     },

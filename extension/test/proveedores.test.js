@@ -54,6 +54,60 @@ test("Gemini: traduce los errores HTTP a mensajes claros", async () => {
   assert.throws(() => new ProveedorGemini({}), ErrorMentor);
 });
 
+const eventoGemini = (texto) => `data: ${JSON.stringify({ candidates: [{ content: { parts: [{ text: texto }] } }] })}\n\n`;
+const saturado = () => respuesta([], { status: 503, json: { error: { message: "The model is overloaded." } } });
+
+test("Gemini: si está saturado (503) reintenta y, si responde, sigue normal", async () => {
+  const pedidos = [];
+  const fetchImpl = async (url) => {
+    pedidos.push(url);
+    return pedidos.length === 1 ? saturado() : respuesta([eventoGemini("ya va")]);
+  };
+  const pasos = [];
+  const p = new ProveedorGemini({ apiKey: "x", fetchImpl, esperas: [1, 1] });
+  const total = await p.generar({ sistema: "", mensajes: MENSAJES, alPaso: (t) => pasos.push(t) });
+  assert.equal(total, "ya va");
+  assert.equal(pedidos.length, 2);
+  assert.match(pasos[0], /saturado \(503\); reintento 1\/2/);
+});
+
+test("Gemini: tras agotar los reintentos usa el modelo de respaldo", async () => {
+  const modelos = [];
+  const fetchImpl = async (url) => {
+    const modelo = url.match(/models\/([^:]+):/)[1];
+    modelos.push(modelo);
+    return modelo === "gemini-flash-latest" ? saturado() : respuesta([eventoGemini("respaldo")]);
+  };
+  const pasos = [];
+  const p = new ProveedorGemini({ apiKey: "x", fetchImpl, esperas: [1, 1] });
+  assert.equal(await p.generar({ sistema: "", mensajes: MENSAJES, alPaso: (t) => pasos.push(t) }), "respaldo");
+  assert.deepEqual(modelos, ["gemini-flash-latest", "gemini-flash-latest", "gemini-flash-latest", "gemini-flash-lite-latest"]);
+  assert.ok(pasos.some((t) => /modelo de respaldo gemini-flash-lite-latest/.test(t)));
+});
+
+test("Gemini: si todo falla, explica el 503; si el respaldo no existe, da el error original", async () => {
+  const siempreSaturado = new ProveedorGemini({ apiKey: "x", fetchImpl: async () => saturado(), esperas: [1] });
+  await assert.rejects(siempreSaturado.generar({ sistema: "", mensajes: MENSAJES }), /saturado por la demanda.*The model is overloaded|The model is overloaded.*saturado/s);
+
+  const fetchImpl = async (url) =>
+    url.includes("lite") ? respuesta([], { status: 404, json: { error: { message: "not found" } } }) : saturado();
+  const sinRespaldo = new ProveedorGemini({ apiKey: "x", fetchImpl, esperas: [] });
+  await assert.rejects(sinRespaldo.generar({ sistema: "", mensajes: MENSAJES }), (e) => e.status === 503);
+
+  // Los errores que no son pasajeros (429, clave no válida...) no se reintentan.
+  let llamadas = 0;
+  const cuota = new ProveedorGemini({
+    apiKey: "x",
+    esperas: [1, 1],
+    fetchImpl: async () => {
+      llamadas += 1;
+      return respuesta([], { status: 429, json: { error: { message: "quota" } } });
+    },
+  });
+  await assert.rejects(cuota.generar({ sistema: "", mensajes: MENSAJES }), /límite de uso/);
+  assert.equal(llamadas, 1);
+});
+
 test("Gemini: cancelar la petición lanza Cancelado", async () => {
   const fetchImpl = async () => {
     const e = new Error("abortado");

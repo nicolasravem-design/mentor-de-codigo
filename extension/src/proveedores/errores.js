@@ -29,7 +29,16 @@ async function errorHttp(servicio, respuesta, { modelo } = {}) {
   } catch {
     detalle = respuesta.statusText;
   }
-  const s = respuesta.status;
+  const error = traducirEstado(servicio, respuesta.status, detalle, modelo);
+  error.status = respuesta.status;
+  error.detalle = detalle;
+  return error;
+}
+
+/** Errores pasajeros del servidor: tiene sentido reintentar. */
+const esTransitorio = (e) => Boolean(e && [500, 502, 503, 504].includes(e.status));
+
+function traducirEstado(servicio, s, detalle, modelo) {
   if (s === 400 && /api key/i.test(String(detalle))) {
     return new ErrorMentor(`La API key de ${servicio} no es válida. Vuelve a configurarla.`, { accionConfigurar: true });
   }
@@ -45,8 +54,28 @@ async function errorHttp(servicio, respuesta, { modelo } = {}) {
         "minuto y por día). Espera un poco y vuelve a intentarlo.",
     );
   }
-  if (s >= 500) return new ErrorMentor(`${servicio} no está disponible ahora mismo (${s}). Inténtalo de nuevo en unos minutos.`);
+  if (s >= 500) {
+    return new ErrorMentor(
+      `${servicio} no está disponible ahora mismo (${s}: «${detalle}»). Suele ser porque el modelo está saturado ` +
+        "por la demanda; ya lo he reintentado. Prueba de nuevo en unos minutos, cambia el modelo en los ajustes " +
+        "o elige otro motor de IA.",
+    );
+  }
   return new ErrorMentor(`${servicio} ha rechazado la petición (${s}): ${detalle}`);
 }
 
-module.exports = { ErrorMentor, Cancelado, esCancelacion, errorHttp };
+/** Espera `ms` milisegundos, o lanza Cancelado si el estudiante pulsa «Detener». */
+function esperar(ms, signal) {
+  return new Promise((resolver, rechazar) => {
+    if (signal && signal.aborted) return rechazar(new Cancelado());
+    const temporizador = setTimeout(resolver, ms);
+    if (signal) {
+      signal.addEventListener("abort", () => {
+        clearTimeout(temporizador);
+        rechazar(new Cancelado());
+      }, { once: true });
+    }
+  });
+}
+
+module.exports = { ErrorMentor, Cancelado, esCancelacion, esTransitorio, errorHttp, esperar };

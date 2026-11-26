@@ -124,7 +124,7 @@ class TestEjemplos(unittest.TestCase):
             self.assertEqual(metricas.main([str(EJEMPLOS), "--json"]), 0)
         datos = json.loads(salida.getvalue())
         nombres = {Path(a["archivo"]).name for a in datos["archivos"]}
-        self.assertEqual(nombres, {"tienda.py", "login.js", "test_tienda.py"})
+        self.assertTrue({"tienda.py", "login.js", "test_tienda.py", "04_envios.py"} <= nombres, nombres)
 
 
 if __name__ == "__main__":

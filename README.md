@@ -37,11 +37,11 @@ para junto a tu mesa. Te avisa de los problemas, te explica **por qué** ocurren
 
 Solo necesitas [VS Code](https://code.visualstudio.com/). No hace falta Claude Code ni saber nada de IA.
 
-1. Descarga **`mentor-de-codigo-2.0.0.vsix`** de la [última versión publicada](https://github.com/nicolasravem-design/mentor-de-codigo-ia/releases/latest).
+1. Descarga el archivo **`.vsix`** de la [última versión publicada](https://github.com/nicolasravem-design/mentor-de-codigo-ia/releases/latest).
 2. En VS Code: vista **Extensiones** (`Ctrl+Shift+X`) → menú **⋯** → **Instalar desde VSIX…** y elige el archivo.
    O desde una terminal:
    ```bash
-   code --install-extension mentor-de-codigo-2.0.0.vsix
+   code --install-extension mentor-de-codigo-2.0.1.vsix
    ```
 3. Abre el panel **Mentor de Código** (icono del birrete 🎓 en la barra lateral), pulsa **Configurar** y elige el motor:
 
@@ -162,7 +162,7 @@ cd extension
 npm install
 npm run sincronizar-skills   # copia las skills del plugin a recursos/
 npm test                     # tests unitarios
-npm run empaquetar           # genera dist/mentor-de-codigo-2.0.0.vsix
+npm run empaquetar           # genera dist/mentor-de-codigo-<versión>.vsix
 ```
 
 Para probarla sin empaquetar, abre la carpeta `extension/` en VS Code y pulsa `F5`.

@@ -1,5 +1,10 @@
 # Cambios
 
+## 2.0.1
+
+- Si Gemini está saturado (error 503), el mentor reintenta y pasa a un modelo de respaldo (`mentor.gemini.modeloRespaldo`), y lo muestra en la traza.
+- El escáner detecta la inyección SQL en f-strings guardadas en una variable.
+
 ## 2.0.0
 
 - Primera versión como extensión de VS Code.

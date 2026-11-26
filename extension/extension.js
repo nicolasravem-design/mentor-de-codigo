@@ -31,7 +31,10 @@ function leerConfiguracion() {
   const c = vscode.workspace.getConfiguration("mentor");
   return {
     proveedor: c.get("proveedor", "gemini"),
-    gemini: { modelo: c.get("gemini.modelo", "gemini-flash-latest") },
+    gemini: {
+      modelo: c.get("gemini.modelo", "gemini-flash-latest"),
+      modeloRespaldo: c.get("gemini.modeloRespaldo", "gemini-flash-lite-latest"),
+    },
     claude: { modelo: c.get("claude.modelo", "claude-opus-5-5"), esfuerzo: c.get("claude.esfuerzo", "medium") },
     ollama: { modelo: c.get("ollama.modelo", "qwen2.5-coder:7b"), url: c.get("ollama.url", "http://localhost:11434") },
     nivel: c.get("nivel", "automatico"),

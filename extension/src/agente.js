@@ -95,7 +95,7 @@ class Agente {
     const mensajes = [...this.historial, { rol: "usuario", texto: mensaje }];
     alPaso(`🤖 Consultando a ${proveedor.nombre} (${proveedor.modelo})…`);
 
-    const texto = await proveedor.generar({ sistema, mensajes, signal, alTexto });
+    const texto = await proveedor.generar({ sistema, mensajes, signal, alTexto, alPaso });
 
     // 5. Recordar (sin el contexto completo, para no repetirlo en cada turno)
     this.historial.push(
