@@ -1,0 +1,12 @@
+{
+  "name": "mentor-de-codigo",
+  "version": "1.0.0",
+  "description": "Agente mentor que revisa código de estudiantes y les enseña a mejorarlo. Incluye 6 skills: detectar bugs, auditar seguridad, buenas prácticas, generar tests, explicar y enseñar, y evaluar con rúbrica.",
+  "author": {
+    "name": "nicolasravem-design"
+  },
+  "homepage": "https://github.com/nicolasravem-design/mentor-de-codigo-ia",
+  "repository": "https://github.com/nicolasravem-design/mentor-de-codigo-ia",
+  "license": "MIT",
+  "keywords": ["educacion", "code-review", "formacion-profesional", "seguridad", "testing"]
+}
